@@ -1,25 +1,25 @@
 # Release status
 
-Lane {{version}} is available for evaluation from an authorized checkout or an approved local kit. Anonymous installation is not yet available.
+Lane {{version}} uses the same version for the app and Helm chart. Public downloads are pending. The links below point to the planned release locations.
 
 ## Availability
 
-Last checked **{{checked}}**. The application and chart declare version `{{version}}`. The code is licensed under [Apache-2.0](~/license.txt). No activation key or self-hosted license fee is required. You supply hosting and operations.
+Find the [source on GitHub]({{sourceURL}}) and the [v{{version}} release]({{releaseURL}}). As of **{{checked}}**, anonymous GitHub requests returned 404 and the registry denied anonymous pulls. Until publication, use a checkout or kit you already have access to.
 
-| Distribution check | Result without credentials |
+| Release file | Intended use |
 | --- | --- |
-| Source repository and raw `astra` README | HTTP 404 |
-| Release tag `v{{version}}` on GitHub | HTTP 404 |
-| Image manifest at `ghcr.io/go-lane/lane:{{version}}` | Pull authorization denied |
-| Chart manifest at `ghcr.io/go-lane/lane/charts/lane:{{version}}` | Pull authorization denied |
+| [Helm chart]({{downloadURL}}/lane-{{version}}.tgz) | [Install with Helm](~/docs/kubernetes/). The OCI chart address is `{{chartRef}}`. |
+| [Container image]({{downloadURL}}/lane-{{version}}.oci.tar) | Mirror the Linux amd64 and arm64 images. The registry tag is `{{imageRepo}}:{{version}}`. |
+| [Compose bundle]({{downloadURL}}/lane-compose-{{version}}.tar.gz) | [Run a persistent installation](~/docs/local/#persistent-install) with Docker Compose. |
+| [Checksums]({{downloadURL}}/SHA256SUMS) and [image digest]({{downloadURL}}/lane-{{version}}.digest) | [Verify a transfer](~/docs/disconnected/#verify-the-kit) before importing files. |
 
-Those registry coordinates come from the release workflow. They are **not install instructions**. The responses do not establish whether private artifacts exist. **Open Lane** leads to an existing workspace that may require sign-in.
+Lane uses the [Apache-2.0 license](~/license.txt). There’s no activation key or self-hosted license fee. You supply hosting and operations. **Open Lane** leads to an existing workspace that may require sign-in.
 
 ## Source evaluation
 
-Use the authorized `astra` source at `{{build}}` for the current product tour. The Compose, Keycloak, and kind quickstarts were exercised at `{{source}}`. The changes between these revisions affect the UI, tests, and documentation. Verify the revision against your approved source. Run from the root containing `compose.yaml`, `Dockerfile`, `scripts/`, and `charts/lane/`. A source build needs access to its base images and dependency feeds.
+The product tour and local kit use `astra` revision `{{build}}`. The Compose, Keycloak and optional kind examples ran at `{{source}}`. The changes between these revisions affect the UI, tests and documentation.
 
-Use the [Compose tour](~/docs/local/) or [single-cluster quickstart](~/docs/kubernetes/). Both build locally. Source tags, including the chart default `lane-astra`, do not identify an accessible remote image. Never substitute a different build for a tested digest.
+Use the [Compose tour](~/docs/local/) or [disposable Kubernetes cluster](~/docs/local/#local-cluster) from the checkout root. Both need access to base images and dependency feeds. The source chart’s default image name, `lane-astra`, refers to a local build.
 
 ## Local kit
 
@@ -44,7 +44,7 @@ An earlier transfer kit from `{{olderBuild}}` also reports {{version}}. Its imag
 | Exercise | Observed result |
 | --- | --- |
 | Local evaluation | Started the disposable tour, authenticated, opened the migration plan, and removed the sample. Persistent Compose retained administrator access across a stop and restart after bootstrap removal. |
-| Kubernetes | Built the image, loaded a fresh kind cluster, deployed the chart, passed Helm’s test, and completed setup and sign-in over port forwarding. |
+| Helm install | Pulled the chart from a loopback OCI registry into a fresh kind cluster. Helm’s test passed for both default services and for a local chart with combined Ingress. The optional source example also passed setup and login over port forwarding. |
 | Packaged cluster | The matching local kit passed TLS ingress, split and combined modes, migration and runtime roles, MCP failover, a rejected migration, restore to a fresh database, and standalone product upgrades in kind. |
 | Database | PostgreSQL {{postgres}} accepted an owner migration and a runtime schema check over verified TLS. A mismatched hostname failed. |
 | Identity | [Real Keycloak browser flow](~/docs/keycloak/#what-passed) including group mapping and denial cases. |
@@ -53,4 +53,4 @@ An earlier transfer kit from `{{olderBuild}}` also reports {{version}}. Its imag
 
 ## Before a rollout
 
-Rehearse backups, a full upgrade and a rollback with representative data. Validate the production ingress, CA rotation, private registry, identity policies, clients, and failure handling. No live Amazon RDS, public publication, or full disconnected deployment was tested here. Evaluate your own security and accreditation requirements before admitting sensitive work.
+Rehearse backups, a full upgrade and a rollback with representative data. Validate the production ingress, CA rotation, private registry, identity policies, clients and failure handling. The checks did not include live Amazon RDS, a public registry install or a fully disconnected deployment. Evaluate your own security and accreditation requirements before admitting sensitive work.

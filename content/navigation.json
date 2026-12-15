@@ -5,9 +5,9 @@
       "local",
       "Local evaluation",
       "container",
-      "quickstart start docker compose trial sample install"
+      "quickstart start docker compose trial sample install kind"
     ],
-    ["kubernetes", "Kubernetes & Helm", "ship-wheel", "k8s quickstart kind cluster"],
+    ["kubernetes", "Kubernetes & Helm", "ship-wheel", "k8s quickstart install OCI chart cluster"],
     [
       "disconnected",
       "Disconnected networks",

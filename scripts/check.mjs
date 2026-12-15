@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { unzipSync } from 'fflate'
 import { build } from './build.mjs'
 import { guides } from '../templates/docs.mjs'
+import { release, snippet } from '../templates/ui.mjs'
 
 const routes = ['', 'pricing/', ...guides.map((page) => page.path)]
 const temp = mkdtempSync(join(tmpdir(), 'lane-site-'))
@@ -58,6 +59,21 @@ function verify(files, base, offline = false) {
     }
   }
   for (const entry of JSON.parse(read('search.json'))) validate(entry.href, '')
+  const helm = read('docs/kubernetes/index.html')
+  const command = helm.match(/<pre[^>]*><code>(.*?)<\/code>/s)?.[1].replace(/<[^>]+>/g, '')
+  assert.equal(command, snippet('helm.sh'))
+  assert.equal(command, `helm install lane ${release.chartRef} --version ${release.version} -n lane --wait`)
+  assert(!helm.includes('kind create cluster'))
+  assert(read('examples/lane-kind.sh').includes('kind create cluster'))
+  for (const name of [
+    `lane-${release.version}.tgz`,
+    `lane-${release.version}.oci.tar`,
+    `lane-compose-${release.version}.tar.gz`,
+    `lane-${release.version}.digest`,
+    'SHA256SUMS',
+  ]) {
+    assert(read('docs/release/index.html').includes(`href="${release.downloadURL}/${name}"`), name)
+  }
   assert(read('index.html').includes('href="https://lane.d0s.dev/"'))
   assert(read('license.txt').includes('Apache License'))
 }

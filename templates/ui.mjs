@@ -13,6 +13,11 @@ export const escape = (str) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
 export const release = JSON.parse(read('content/release.json'))
+release.sourceURL = `https://github.com/${release.repository}`
+release.releaseURL = `${release.sourceURL}/releases/tag/v${release.version}`
+release.downloadURL = `${release.sourceURL}/releases/download/v${release.version}`
+release.imageRepo = `ghcr.io/${release.repository}`
+release.chartRef = `oci://${release.imageRepo}/charts/lane`
 release.kit = 'lane-' + release.version + '-' + release.build.slice(0, 7)
 export const snippet = (name) => expand(read('content/snippets/' + name).trimEnd())
 export const expand = (text) =>
@@ -50,7 +55,7 @@ export const routes = [
     'ship-wheel',
     'kubernetes',
     'Deploy to Kubernetes',
-    'Start a clean cluster with kind, Helm and PostgreSQL.',
+    'Install Lane with Helm and an existing PostgreSQL database.',
   ],
   [
     'network',
@@ -63,6 +68,11 @@ export const routeList = (compact = false) =>
   `<div class="routes ${compact ? 'compact' : ''}">${routes.map(([sym, path, name, detail]) => `<a href="~/docs/${path}/">${icon(sym)}<span><strong>${name}</strong>${compact ? '' : detail}</span>${arrow}</a>`).join('')}</div>`
 export const copyButton = `<button class="icon-button copy" type="button" aria-label="Copy code" title="Copy code">${icon('copy')}${icon('check')}</button>`
 export function block(text, lang = '') {
+  if (lang === 'bash' && !text.includes('\n')) {
+    // Keep flags like --version together when the command wraps on a phone.
+    const line = escape(text).replace(/(^|\s)(--?[\w-]+)/g, '$1<span>$2</span>')
+    return `<div class="code-block shell-line">${copyButton}<pre><code>${line}</code></pre></div>`
+  }
   const code = hljs.getLanguage(lang)
     ? hljs.highlight(text, { language: lang }).value
     : escape(text)

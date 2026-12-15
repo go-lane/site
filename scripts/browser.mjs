@@ -87,7 +87,7 @@ async function exercise(base, offline = false) {
         for (const route of routes) {
           await go(route)
           await checkWidth()
-          if (['', 'pricing/', 'docs/', 'docs/keycloak/'].includes(route)) {
+          if (['', 'pricing/', 'docs/', 'docs/keycloak/', 'docs/kubernetes/'].includes(route)) {
             const name =
               (route.replaceAll('/', '-').slice(0, -1) || 'home') +
               (width === 390 ? '-mobile' : '-desktop')
@@ -98,7 +98,7 @@ async function exercise(base, offline = false) {
       }
       for (const width of [320, 375, 650, 700, 760, 768, 900, 1024, 1280, 1920]) {
         await view(width)
-        for (const path of ['', 'docs/', 'docs/keycloak/', 'docs/postgresql/', 'pricing/']) {
+        for (const path of ['', 'docs/', 'docs/keycloak/', 'docs/kubernetes/', 'docs/postgresql/', 'pricing/']) {
           await go(path)
           await checkWidth()
         }
@@ -171,10 +171,16 @@ async function exercise(base, offline = false) {
     assert.equal(new URL(page.url()).hash, '#configure-lane')
     const top = await loc('#configure-lane').evaluate((el) => el.getBoundingClientRect().top)
     assert(top >= 70 && top < 250, 'Deep link scroll ' + top)
-    await go('docs/kubernetes/')
-    await loc('.copy').first().click()
-    await loc('.copied').waitFor()
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), snippet('kind.sh'))
+    for (const width of [1440, 390]) {
+      await view(width)
+      await go('docs/kubernetes/')
+      const install = loc('article .code-block').first()
+      assert(await install.locator('pre').evaluate((pre) => pre.scrollWidth <= pre.clientWidth))
+      await install.locator('.copy').click()
+      await install.locator('.copied').waitFor()
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), snippet('helm.sh'))
+    }
+    await view(1440)
     if (!offline) {
       await go('docs/disconnected/#offline-docs')
       const [download] = await Promise.all([

@@ -1,5 +1,6 @@
 {
   "version": "0.6.0",
+  "repository": "go-lane/lane",
   "source": "679621c906eadc67b2cc029e796a63d7537922d5",
   "build": "a42e7d6ff3b40f0b4011019908b8b812b6084a77",
   "imageDigest": "1e0daea8a2e88cd6579c754a8b723be0e38845d4c2918cae6023d1dded61c781",
@@ -8,7 +9,7 @@
   "kitSha": "54ddba5264cccbbd4de470d6cf47f49effca013694d6df5bcc75c30f1ef19e76",
   "sumsSha": "0c0abdd92612d017fb3cf1a9af4b4504ed4c09fd178bc8f1aaf99094e8b2ac60",
   "keycloak": "26.8.2",
-  "checked": "December 14, 2026",
+  "checked": "December 15, 2026",
   "olderBuild": "821b291c1ec7c1ee345edfb74e00b810a33d5a88",
   "olderImage": "4e9c5c59380e33d8090e0ce6e22d4b8a0c0a0b811ffe8d63a2975345881e4153",
   "postgres": 17,

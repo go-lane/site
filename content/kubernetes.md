@@ -1,31 +1,36 @@
 # Install with Helm
 
-Build the image from source, load it into a new kind cluster, and start Lane with disposable PostgreSQL. Your existing cluster and kubeconfig stay separate.
+Deploy Work and Docs on Kubernetes {{minKubernetes}}+ with Helm 3 (OCI enabled) or Helm 4 and an existing PostgreSQL {{postgres}} database.
 
-## Local cluster
-
-Use **Bash**, Docker with a running daemon, kind, kubectl, Helm 3 or 4, OpenSSL, and a free loopback port 18090. Run from an [authorized source checkout](~/docs/release/). Allow Docker pulls and the Node and Go build downloads. The chart requires Kubernetes {{minKubernetes}} or newer.
-
-**First login** — Keep the terminal private. After the Helm test succeeds, open `http://127.0.0.1:18090/` and enter the printed setup token. Create the first administrator. You should land on Home.
-
-**Cleanup** — Press Ctrl+C in this terminal to stop forwarding and delete this cluster, its database, and the temporary Lane image. The lab uses the default namespace, HTTP on loopback, and an ephemeral database with a single privileged role. Keep real data out of it.
+First [prepare the namespace and database Secret](~/docs/deployment/#prepare-the-namespace). Then install the chart.
 
 ```bash
-{{kind.sh}}
+{{helm.sh}}
 ```
 
-The lab sends generated credentials to Kubernetes from private files. Helm receives no passwords. The setup token remains in the lab Secret until teardown. For a lasting installation, [remove the bootstrap key](~/docs/deployment/#finish-setup) immediately after creating the administrator.
+**Public access pending.** The [chart]({{downloadURL}}/lane-{{version}}.tgz) and [image]({{downloadURL}}/lane-{{version}}.oci.tar) will be available with [v{{version}}]({{releaseURL}}). If you already have the package, [install from a local chart](~/docs/deployment/#install-a-local-chart).
 
-## What passed
+## Open Lane
 
-The block ran on a clean single-node [kind](https://kind.sigs.k8s.io/docs/user/quick-start/) cluster with Kubernetes {{kubernetes}}, kind {{kind}}, Helm {{helm}}, and PostgreSQL {{postgres}}. The chart deployed in combined mode. Helm’s test Pod passed, the forwarded setup API created the administrator, a subsequent login returned the same account, and teardown removed the cluster. This exercise used a locally built image. See the [release record](~/docs/release/#verification-record) for separate tests of the packaged chart and image.
+Once both deployments are ready, run `helm test lane -n lane`. Look for `Succeeded` in the test results.
 
-## If setup stalls
+Route one HTTPS hostname to the two services in the `lane` namespace. Keep the original paths.
 
-- **Image pull** — Check Docker access to the pinned build images and the selected node image. The Lane container uses `Never` because kind loads it directly. Confirm the Docker daemon can run Linux containers for your CPU.
-- **Database startup** — Check Docker memory and disk, then PostgreSQL startup and Service DNS. The local PostgreSQL container has no persistent volume. Replacing its Pod loses the data.
-- **Interrupted cleanup** — Identify the exact generated name in the kind output and `kind get clusters`. Delete only that disposable cluster and its matching local image. Preserve unrelated contexts.
+| Path | Service |
+| --- | --- |
+| `/api/docs` and everything below it | `lane-docs:80` |
+| All other paths | `lane-work:80` |
 
-## Existing clusters
+Use the [Gateway example](~/docs/deployment/#split-with-gateway-api) for this layout. For a single service, choose [combined mode with Ingress](~/docs/deployment/#combined-with-ingress) at install time.
 
-The chart includes no PostgreSQL server, TLS issuer, or public load balancer. For a team installation, provision an [existing database](~/docs/postgresql/), choose a verified image digest, and follow [production deployment](~/docs/deployment/) for Secrets, routing, and scaling. For an isolated cluster, [stage artifacts](~/docs/disconnected/) first.
+Open your HTTPS address, enter `LANE_BOOTSTRAP_TOKEN` from `lane-secrets` and create the first administrator. Once Home loads, [remove the setup token](~/docs/deployment/#finish-setup).
+
+## Uninstall
+
+Back up the database and the integration key before removing Lane.
+
+```bash
+helm uninstall lane -n lane
+```
+
+Helm leaves PostgreSQL, `lane-secrets` and the retained `lane-integrations` Secret in place. Keep the key with your [recovery materials](~/docs/recovery/).

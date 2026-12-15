@@ -15,7 +15,6 @@ The walkthrough uses the following lab origins. Replace them consistently for yo
 | Realm | `engineering` |
 | Client ID | `lane` |
 | Issuer | `https://id.test:18443/realms/engineering` |
-| Valid redirect URI | `https://lane.test:18444/api/oidc/callback` |
 
 ## Create the realm and client
 
@@ -56,23 +55,34 @@ Case and leading slashes matter. With full paths enabled, match the complete pat
 
 Set `publicURL: https://lane.test:18444` and `secureCookie: true` in the Helm values used for the lab. For Compose, use `LANE_PUBLIC_URL` and `LANE_SECURE_COOKIE=true` behind your HTTPS proxy. Preserve the external Host and callback query. Supply the issuer CA in [the trust bundle](~/docs/postgresql/#mount-a-trust-bundle) if privately issued.
 
-Add the following keys to the **existing application Secret**, preserving database credentials and the installation key. In this example `/private/lane-client-secret` holds only the client secret, without a newline. Run from a private shell with tracing disabled. The JSON passes through a pipe. Replace the namespace and Secret name if yours differ.
+Add these settings to the existing `lane-secrets` Secret through your secret manager. For Compose, use the same names in the protected `.env` file and rerun `{{start.sh}}`.
+
+| Key | Value |
+| --- | --- |
+| `LANE_OIDC_ISSUER` | `https://id.test:18443/realms/engineering` |
+| `LANE_OIDC_CLIENT_ID` | `lane` |
+| `LANE_OIDC_CLIENT_SECRET` | The secret from **Clients → lane → Credentials** |
+| `LANE_OIDC_GROUPS_CLAIM` | `groups` if you enabled the group mapper |
+
+Keep `LANE_OIDC_TRUST_EMAIL` unset. An explicit false claim fails even with the override enabled.
+
+### Update a Secret manually
+
+If you manage the Secret yourself, put only the OIDC settings in a private `/private/lane-oidc.env` file, one `KEY=value` per line without quotes. Run this in a private terminal. The merge keeps the existing database and integration keys.
 
 ```bash
-(
-  set -euo pipefail
-  kubectl -n lane create secret generic lane-secrets --dry-run=client -o json \
-    --from-literal=LANE_OIDC_ISSUER=https://id.test:18443/realms/engineering \
-    --from-literal=LANE_OIDC_CLIENT_ID=lane \
-    --from-literal=LANE_OIDC_GROUPS_CLAIM=groups \
-    --from-file=LANE_OIDC_CLIENT_SECRET=/private/lane-client-secret |
-    kubectl -n lane patch secret lane-secrets --type=merge --patch-file=/dev/stdin
-  kubectl -n lane rollout restart deployment/lane-all
-  kubectl -n lane rollout status deployment/lane-all
-)
+kubectl -n lane create secret generic lane-secrets --dry-run=client -o json \
+  --from-env-file=/private/lane-oidc.env | \
+  kubectl -n lane patch secret lane-secrets --type=merge --patch-file=/dev/stdin
 ```
 
-Use Bash. In split mode restart both `lane-work` and `lane-docs`. Apply any changed Helm values as well. For Compose, put those same four environment names in the protected `.env` and rerun the launcher. Keep `LANE_OIDC_TRUST_EMAIL` unset. An explicit false claim fails even with the override enabled.
+### Restart Lane
+
+Apply any changed Helm values. After updating the Secret, restart all deployments for this release. Wait for every replica to become ready.
+
+```bash
+{{restart.sh}}
+```
 
 ## Provision and sign in
 

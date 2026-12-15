@@ -63,20 +63,29 @@ The chart mounts keys in `caConfigMap` as files under `/etc/lane/ca` on app and 
 
 ```bash
 kubectl -n lane create configmap lane-ca --from-file=db.pem=/private/db-ca.pem
-kubectl -n lane create secret generic lane-postgres \
-  --from-file=uri=/private/database-url
 ```
 
-Use the database values [above](#in-cluster-service). The application still needs `existingSecret: lane-secrets` for bootstrap and other settings. If using a separate database Secret, omit the database entry from that application Secret. Restart all relevant workloads after changing credentials or certificates.
+Add `caConfigMap: lane-ca` to your Helm values. The default installation reads `DATABASE_URL` from [lane-secrets](~/docs/deployment/#prepare-the-namespace). Restart the workloads after changing credentials or certificates.
+
+### Use a separate database Secret
+
+Skip this if you use the default Secret or your operator supplies a URI. Otherwise, create `lane-postgres` from a protected file.
+
+```bash
+kubectl -n lane create secret generic lane-postgres --from-file=uri=/private/database-url
+```
+
+Use the [database values](#in-cluster-service) to point at this Secret. Keep `lane-secrets` for bootstrap and other settings, and omit its `DATABASE_URL` entry.
+
+### Check the connection
 
 With a protected libpq service definition and password file, test from a network matching the workload. Use the same DNS name, database, CA and `sslmode=verify-full`. Omit the pgx-only `pool_max_conns` option for psql.
 
 ```bash
-psql service=lane -c '\conninfo' \
-  -c 'SELECT current_database(), current_user, ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid();'
+psql service=lane -c '\conninfo'
 ```
 
-Confirm the expected database and role and `ssl = t`. Test that a wrong hostname or CA fails. [PostgreSQL TLS modes](https://www.postgresql.org/docs/17/libpq-ssl.html) explain why encryption alone is insufficient.
+Confirm the expected database, role and TLS connection. Test that a wrong hostname or CA fails. [PostgreSQL TLS modes](https://www.postgresql.org/docs/17/libpq-ssl.html) explain why encryption alone is insufficient.
 
 ## Separate migration access
 
@@ -86,6 +95,11 @@ For job mode, run the following in the Lane database as the DBA before the first
 CREATE ROLE lane_runtime LOGIN;
 \password lane_runtime
 GRANT USAGE ON SCHEMA public TO lane_runtime;
+```
+
+Grant the runtime role access to objects the owner will create.
+
+```sql
 ALTER DEFAULT PRIVILEGES FOR ROLE lane_owner IN SCHEMA public
   GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO lane_runtime;
 ALTER DEFAULT PRIVILEGES FOR ROLE lane_owner IN SCHEMA public

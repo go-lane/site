@@ -6,21 +6,42 @@ Keep a restorable PostgreSQL snapshot, the matching installation key, the origin
 
 Choose a recovery point and a recovery time objective. PostgreSQL holds files as well as work records. Back up the matching `LANE_INTEGRATION_KEY` separately. Preserve a legacy repository key during migration if one exists. Protect your credential store, Helm history, TLS material, and identity configuration.
 
-From a persistent Compose checkout with a running database, use an empty destination in a private backup directory. The first command creates a custom archive and reads its directory. The second restores into a **new** database on that server and checks its user count. Run the restore only on a suitable rehearsal host with space for another database.
+### Docker Compose
+
+With the database running, choose an unused file in a private backup directory.
 
 ```bash
 ./scripts/backup.sh /private/lane.dump
+```
+
+### Managed PostgreSQL
+
+Plan snapshots and WAL retention. For a logical backup, use a protected libpq service definition named `lane_backup` and a private destination.
+
+```bash
+pg_dump -Fc -f /private/lane.dump service=lane_backup
+```
+
+## Rehearse a restore
+
+Choose an isolated host. Keep the restored database separate from the running installation.
+
+### Restore a Compose backup
+
+Restore the project settings securely and start PostgreSQL with `docker compose up -d --wait db`. Allow space for a second database.
+
+```bash
 ./scripts/restore.sh /private/lane.dump
 ```
 
-The restore script prints the new database name. It leaves the application on the original database. On a replacement Compose host, restore the project settings securely and start just `docker compose up -d --wait db` before loading the archive. Switch `LANE_DB_NAME` in the isolated installation only after reviewing the restored data.
+The script creates a new database, prints its name and checks the user count. It leaves the original database in place. Change `LANE_DB_NAME` in the isolated installation only after reviewing the restored data.
 
-For managed PostgreSQL, plan snapshots and WAL retention. A logical alternative uses protected libpq service definitions. Pre-create an empty restore target and connect to it as the schema owner. Reapply restricted runtime grants after restoring without ACLs.
+### Restore a logical backup
+
+Create an empty database and configure the `lane_rehearsal` service to connect to it as the schema owner. Verify the destination first. Reapply restricted runtime grants after restoring without ACLs.
 
 ```bash
-umask 077
-pg_dump --dbname=service=lane_backup -Fc --no-owner --no-acl -f /private/lane.dump
-pg_restore --dbname=service=lane_rehearsal --single-transaction \
+pg_restore -d service=lane_rehearsal --single-transaction \
   --no-owner --no-acl /private/lane.dump
 ```
 
@@ -46,19 +67,17 @@ Verify users, groups, denial of private data, attachments, page revisions, linke
 ```bash
 helm upgrade lane ./lane-{{version}}.tgz -n lane -f lane-values.yaml \
   --set suspended=true --wait --timeout 8m
-kubectl -n lane get pods
 ```
 
-3. Confirm every old writer has exited. Suspension scales down the chart’s deployments, removes its autoscalers and disruption budgets, skips migration hooks and preserves Services. It cannot stop outside writers. Take and verify a final backup.
+3. Check `kubectl -n lane get pods` and confirm every old writer has exited. Suspension scales down the chart’s deployments, removes its autoscalers and disruption budgets, skips migration hooks and preserves Services. It cannot stop outside writers. Take and verify a final backup.
 4. Start the target version using your chosen [migration mode](~/docs/postgresql/#separate-migration-access). Ensure the previous key remains available. For Compose use the matching new launcher in the same project.
 
 ```bash
 helm upgrade lane ./lane-{{version}}.tgz -n lane -f lane-values.yaml \
   --set suspended=false --wait --timeout 8m
-helm test lane -n lane
 ```
 
-5. Check readiness, restricted roles, a fresh login, a second editor, and approval rules. Refresh browsers before admitting users. Re-enable integrations one at a time.
+5. Run `helm test lane -n lane`. Check readiness, restricted roles, a fresh login, a second editor and approval rules. Refresh browsers before admitting users. Re-enable integrations one at a time.
 
 A single-node kind rehearsal with the [matching local kit](~/docs/release/#local-kit) tested suspension, a failed migration with restricted permissions, and a restore to a fresh database. It verified that restored credentials were revoked, then signed in again and checked linked records. Test production-sized data and your own rollback window separately.
 

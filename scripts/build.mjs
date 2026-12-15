@@ -3,7 +3,7 @@ import { resolve, relative, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { zipSync } from 'fflate'
 import { home, pricing } from '../templates/marketing.mjs'
-import { read, header, escape } from '../templates/ui.mjs'
+import { read, header, escape, snippet } from '../templates/ui.mjs'
 import { guides, renderGuide } from '../templates/docs.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -45,6 +45,7 @@ export function build(output = resolve(root, 'dist'), url = process.env.SITE_URL
   ]
   rmSync(output, { recursive: true, force: true })
   cpSync('public', output, { recursive: true })
+  save('examples/lane-kind.sh', '#!/usr/bin/env bash\n' + snippet('kind.sh') + '\n')
   const assets = {
     'plex.woff2': '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2',
     'OFL-Plex.txt': '@fontsource/ibm-plex-mono/LICENSE',

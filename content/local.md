@@ -4,7 +4,7 @@ Use a disposable workspace to explore Lane, or keep your own projects in a named
 
 ## Disposable tour
 
-Start in the root of an [authorized source checkout](~/docs/release/) on a machine with a POSIX shell, Docker Engine with Compose v2, OpenSSL, and access to the build dependencies. Use a private terminal. The script prints a temporary password.
+Use Docker with Compose v2, OpenSSL and a POSIX shell. Run this in the [source checkout]({{sourceURL}}) from a private terminal. The tour builds the image and prints a temporary password. Public access to the source is [pending](~/docs/release/).
 
 ```bash
 {{tour.sh}}
@@ -18,7 +18,7 @@ The tour uses built-in sample records. The [website tour](~/#tour) shows a separ
 
 ## Persistent install
 
-In a fresh, dedicated checkout, keep port 8090 free. Avoid sharing a Compose project name or image tag with another checkout. The launcher creates private credentials in `.env`. Run this outside recorded terminals and CI logs.
+Run this from a fresh checkout or the extracted `lane/` directory of the [Compose bundle]({{downloadURL}}/lane-compose-{{version}}.tar.gz) once published. Keep port 8090 free. The launcher creates private credentials in `.env`. Use a private terminal.
 
 ```bash
 {{start.sh}}
@@ -30,15 +30,18 @@ Remove just the `LANE_BOOTSTRAP_TOKEN` line after setup. Run the launcher again,
 
 ## Stop and resume
 
-```bash
-docker compose stop
-{{start.sh}}
-```
+Use `docker compose stop` to pause Lane. Run `{{start.sh}}` in the same directory to resume. Keep the same Compose project name.
 
-PostgreSQL {{postgres}} retains the database, pages, file bytes, and history in the project's `postgres` volume. A normal `docker compose down` removes containers and the network while keeping the volume. **Adding `--volumes` deletes the database.** Back up before intentionally removing a persistent installation.
+PostgreSQL {{postgres}} retains your data in the project's `postgres` volume. A normal `docker compose down` removes containers and the network while keeping the volume. **Adding `--volumes` deletes the database.** Back up before intentionally removing a persistent installation.
 
 Set `LANE_PORT` to change the host port. Set `LANE_MODE=work` or `LANE_MODE=docs` to serve one product. The default is `all`. Rerun the launcher after editing `.env`.
 
 ## Before sharing
 
 The local stack uses loopback HTTP and an unencrypted database connection on its Docker network. Keep it private. For team access use an HTTPS origin, secure cookies, and a database with verified TLS. See [deployment settings](~/docs/deployment/) and [first project](~/docs/project/).
+
+## Local cluster
+
+Already have Kubernetes? [Install with Helm](~/docs/kubernetes/). To try the chart without an existing cluster, <a href="~/examples/lane-kind.sh" download>download the optional kind example</a>. It builds Lane from source and starts a disposable cluster with PostgreSQL. Use sample data only.
+
+Review the script first. You need Bash, Docker, kind, kubectl, Helm, OpenSSL and port 18090. Run `bash /path/to/lane-kind.sh` from the checkout root. Open `http://127.0.0.1:18090/`, then enter the printed setup token in a private window. Ctrl+C removes the cluster, its database and the temporary Lane image.
