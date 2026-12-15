@@ -35,6 +35,9 @@ jobs:
         id: pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
 
+      - name: Install build tools
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
       - name: Check website
         run: npm run check
 

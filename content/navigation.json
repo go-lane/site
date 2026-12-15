@@ -1,0 +1,37 @@
+{
+  "Get started": [
+    ["", "Overview", "book-open"],
+    [
+      "local",
+      "Local evaluation",
+      "container",
+      "quickstart start docker compose trial sample install"
+    ],
+    ["kubernetes", "Kubernetes & Helm", "ship-wheel", "k8s quickstart kind cluster"],
+    [
+      "disconnected",
+      "Disconnected networks",
+      "network",
+      "air gap airgap offline restricted transfer mirror"
+    ]
+  ],
+  "Operate Lane": [
+    ["deployment", "Production deployment", "server"],
+    ["postgresql", "PostgreSQL & RDS", "database", "aws database sql connection"],
+    [
+      "keycloak",
+      "Keycloak OIDC",
+      "fingerprint",
+      "sso identity authentication groups enrollment login sign-in"
+    ],
+    ["recovery", "Backups & upgrades", "history"],
+    ["release", "Release status", "package", "source download availability license apache pricing"]
+  ],
+  "Use Lane": [
+    ["project", "Your first project", "columns-3"],
+    ["documents", "Collaborative docs", "file-text"],
+    ["git", "Connect Git", "git-pull-request"],
+    ["agents", "Agents & MCP", "bot"],
+    ["reviews", "Human review", "badge-check"]
+  ]
+}

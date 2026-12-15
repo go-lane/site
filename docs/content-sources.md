@@ -1,48 +1,25 @@
-# Content sources and publication notes
+# Content sources
 
-Reviewed October 28, 2026.
+The public site follows the committed Astra application. The release manifest distinguishes the source evaluation, the captured product revision and the local release artifacts. Verify again after any application change.
 
-## Positioning
+## Artwork and typography
 
-The owner requested open source, customer ownership of data, a small scalable
-architecture, Kubernetes and Docker, offline installation from the start, no
-license server, Jira migration assistance, and support-led pricing. Defense is
-an important audience, alongside anyone who chooses to self-host. These are the
-product commitments expressed on the page. No compliance certification,
-performance benchmark, customer count, migration success rate, seat price, or
-future subscription plan is asserted.
+- The mark in `public/assets/lane-mark.svg` and the favicon use the paths and dot from `web/src/appearance.tsx`. Colors come from `web/themes/palettes.json` and the Carbon calculation in `web/src/theme.ts`.
+- `templates/landscape.mjs` reuses the three saguaro contours in `web/src/landscape.tsx`. It widens the foreground and ridge paths and draws the banded sun and stars for this site. Color and proportions are adapted for a larger canvas.
+- The local Inter variable font follows the product. IBM Plex Mono is used for commands. Both are distributed under the SIL Open Font License. Lucide SVGs are inlined during the build. Font and icon licenses ship under `assets/`.
+- `public/license.txt` is Lane’s Apache-2.0 license. The application’s dependency notices remain with the application.
 
-## Competitor research
+## Screenshot fixture
 
-[ONES](https://ones.com/) emphasizes project/knowledge management, deployment
-choice (cloud, self-hosted, air-gapped), and migration from Jira and Confluence.
-Lane's page concentrates on open source, operational simplicity, data ownership,
-and human support. It does not repeat ONES's customer, compliance, feature-parity,
-pricing, or migration claims. The visual design and copy are original.
+Use a disposable source export, never a signed-in deployment or a contributor profile. Build the web client before compiling Go. The tour used the application’s `scripts/git-browser.mjs` flow with a temporary local fixture for the decision and extra board cards. Use a fresh PostgreSQL database and Gitea instance, independent users and randomly generated credentials. Clean up all test containers, volumes, credentials, and binaries afterwards.
 
-[Atlassian's Data Center end-of-life notice](https://www.atlassian.com/licensing/data-center-end-of-life)
-identifies March 28, 2029 for the affected Jira Data Center products. The page links
-directly to that notice. It says Jira Data Center is reaching end of life, rather
-than suggesting that all Jira products are already SaaS-only. Atlassian lists
-exceptions and extended-maintenance provisions; use its notice for current terms.
+1. Set the Northstar workspace to Carbon dark with the palette accent. Create the decision “Keep one copy of each span” in Engineering and link “Deduplicate spans on reconnect” as TEAM-1. Add sample issues in all five board stages. Use the human review policy that permits sponsor decisions.
+2. Authorize the synthetic Astra identity, connect the two local repositories, and claim the issue over MCP. Capture the decision with Delivery open and the issue in progress. Use separate provider access for the fixture commit, branch, pull request, and recorded test status.
+3. Record the tests through MCP. Request review from Robin Lee. Capture development evidence and the decision after Robin approves version 3. Capture the board while the issue is still in review. Verify the provider merge and issue completion separately.
+4. Use 1440 × 810 and 414 × 750 CSS pixels at double density with reduced motion. Encode full screenshots losslessly as WebP in `public/assets/tour/`. The files are `board`, `docs`, `work`, `git`, `approved` and their `mobile-` counterparts. Inspect each screenshot for credentials and unintended data before inclusion. No screenshot is a public account or a customer endorsement.
 
-## Product evidence and limitations
+## Technical material
 
-The sibling Lane repository's `README.md` and `docs/architecture.md` document an
-Apache-2.0 modular Go application with embedded React assets, PostgreSQL, and a
-configured OIDC provider. The sibling `lane-helm` repository documents the Helm
-chart and local install/upgrade/restore checks. These support the lean-runtime and
-deployment story. They do not establish a capacity benchmark or production
-certification, and the site makes neither claim.
+The application sources include the README, chart and templates, Compose configuration, launch and backup scripts, authentication code, and the operations, identity, Work, Docs, repository, agent, and review guides. External references are linked at the steps they inform, particularly the Keycloak administration manual, PostgreSQL documentation, and AWS RDS guides.
 
-At implementation time, `go-lane/lane` is private and published production releases
-are not established. The page labels early development and directs visitors to
-request access. Air-gapped installation and the absence of a license server are
-owner-specified product direction, not a claim that this website task performed
-an offline product installation. Migration is offered as planning and assistance;
-no completed automatic Jira importer or guaranteed full-fidelity import is claimed.
-
-The initial site creation prepared the owner's domain without configuring
-hosting, DNS, TLS, repository visibility, product releases, or an email inbox.
-The subsequent GitHub Pages publishing workflow is described in the README;
-custom-domain setup remains an owner task.
+The site quotes no adoption figures, infrastructure costs, certification status or hosted service terms. Test scope and distribution limitations belong on the [release page](../content/release.md).

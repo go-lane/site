@@ -1,38 +1,83 @@
-import assert from "node:assert/strict";
-import { readFile, stat } from "node:fs/promises";
-import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { unzipSync } from 'fflate'
+import { build } from './build.mjs'
+import { guides } from '../templates/docs.mjs'
 
-const root = fileURLToPath(new URL("../public/", import.meta.url));
-const html = await readFile(resolve(root, "index.html"), "utf8");
-const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
-assert.equal(new Set(ids).size, ids.length, "HTML IDs must be unique");
-for (const [, destination] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
-  if (destination.startsWith("#")) {
-    assert(
-      ids.includes(destination.slice(1)),
-      `Missing section: ${destination}`,
-    );
-  } else if (!/^(https?:|mailto:)/.test(destination)) {
-    assert(
-      (await stat(resolve(root, destination.replace(/^\//, "")))).isFile(),
-      `Missing asset: ${destination}`,
-    );
+const routes = ['', 'pricing/', ...guides.map((page) => page.path)]
+const temp = mkdtempSync(join(tmpdir(), 'lane-site-'))
+const encoder = new TextDecoder()
+function verify(files, base, offline = false) {
+  const read = (name) => {
+    assert(Object.hasOwn(files, name), 'Missing ' + name)
+    return encoder.decode(files[name])
   }
+  const origin = new URL(base)
+  const validate = (ref, path) => {
+    if (ref.startsWith('https://')) return
+    const target = new URL(ref, new URL(path, base))
+    assert.equal(target.origin, origin.origin, ref)
+    assert(target.pathname.startsWith(origin.pathname), path + ' escapes base: ' + ref)
+    let file = target.pathname.slice(origin.pathname.length)
+    if (!file || file.endsWith('/')) file += 'index.html'
+    assert(Object.hasOwn(files, file), path + ' bad link ' + ref)
+    if (target.hash)
+      assert(
+        read(file).includes('id="' + target.hash.slice(1) + '"'),
+        path + ' missing target ' + ref,
+      )
+  }
+  for (const path of routes) {
+    const html = read(path + 'index.html')
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])
+    assert.equal(ids.length, new Set(ids).size, 'Duplicate ID in ' + path)
+    assert.equal((html.match(/<h1[ >]/g) || []).length, 1, path + ' needs a single h1')
+    assert(
+      !/golane\.ai|LANE_API_TOKEN|lane\.d0s\.dev\/(?:work|docs)|\{\{|\bLANE-\d+|\/Users\//.test(
+        html,
+      ),
+      path + ' unexpected metadata or private content',
+    )
+    if (!offline) {
+      assert(html.includes(`rel="canonical" href="${base + path}"`))
+      assert(html.includes(`property="og:image" content="${base}assets/social-card.png"`))
+      assert(read('sitemap.xml').includes('<loc>' + base + path + '</loc>'))
+      assert(read('robots.txt').includes(base + 'sitemap.xml'))
+    }
+    for (const [, attr, ref] of html.matchAll(/(src|href|srcset)="([^"]+)"/g)) {
+      if (attr !== 'href') assert(!/^https?:|^\/\//.test(ref), 'Remote asset ' + ref)
+      validate(ref, path)
+    }
+  }
+  for (const name of ['styles.css', 'docs.css']) {
+    for (const [, url] of read(name).matchAll(/url\(['"]?([^'")]+)['"]?\)/g)) {
+      assert(!url.startsWith('http'))
+      validate(url, '')
+    }
+  }
+  for (const entry of JSON.parse(read('search.json'))) validate(entry.href, '')
+  assert(read('index.html').includes('href="https://lane.d0s.dev/"'))
+  assert(read('license.txt').includes('Apache License'))
 }
-assert(
-  !/https?:[^"']+\.(?:js|css|ttf|woff)/.test(html),
-  "Runtime assets must be self-hosted",
-);
-assert(html.includes("https://golane.ai/"), "Canonical URL must use golane.ai");
-assert(
-  html.includes("mailto:support@golane.ai"),
-  "Contact must use the approved address",
-);
-assert(
-  (await stat(resolve(root, "assets/social-card.png"))).isFile(),
-  "Social preview image must exist",
-);
-console.log(
-  "Static assets, section links, metadata, and contact checks passed.",
-);
+try {
+  for (const base of ['https://example.org/', 'https://go-lane.github.io/site/']) {
+    const site = join(temp, 'output')
+    build(site, base)
+    const files = {}
+    for (const entry of readdirSync(site, { recursive: true, withFileTypes: true })) {
+      if (entry.isFile()) {
+        const file = join(entry.parentPath || entry.path, entry.name)
+        files[file.slice(site.length + 1).replaceAll('\\', '/')] = readFileSync(file)
+      }
+    }
+    verify(files, base)
+    const zip = unzipSync(files['lane-docs.zip'])
+    assert(zip['serve.mjs'] && !zip['lane-docs.zip'])
+    verify(zip, 'https://intranet.example.org/manual/', true)
+  }
+  console.log('Passed routes, assets, IDs, anchors, metadata, search links and offline ZIP checks.')
+} finally {
+  rmSync(temp, { recursive: true, force: true })
+}

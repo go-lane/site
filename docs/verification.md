@@ -1,28 +1,29 @@
-# Landing site verification
+# Verification record
 
-Verified locally on October 28, 2026.
+Local checks on December 14, 2026. See [content sources](content-sources.md) for the fixture and [release status](../content/release.md) for the distinction between application revisions.
 
-- `npm run check`, `npm run build`, JavaScript syntax checks, and
-  `git diff --check` passed.
-- Chromium browser checks passed at 320, 390, 760, 768, 900, 1024, and 1440 px.
-  No horizontal page overflow or overlapping issue-preview text was found.
-- All deployment tabs were exercised with clicks and Left/Right/Home/End keys.
-  Selected state, focus, visible panel, and environment labels were checked.
-- Mobile navigation opened and closed, navigated to a section, returned focus
-  on Escape, and reset when resized to desktop.
-- Every email action targets `support@golane.ai`; migration and early-access
-  subjects were checked without sending email.
-- Reduced-motion styling and the core content/CTA without JavaScript passed.
-- No page JavaScript errors or third-party runtime requests were observed.
-- axe-core 4.10.3 found no WCAG 2 A/AA or 2.1 AA rule violations in all three
-  deployment states at desktop and mobile sizes. This automated audit is not a
-  full accessibility certification.
-- Desktop and mobile screenshots were visually reviewed. The social preview
-  PNG was exported and inspected at 1200×630.
+## Website
 
-Browser checks used the existing workspace's Playwright 1.64.1 installation in
-an isolated headless Chromium session. Local scripts, raw reports, and screenshots
-are in ignored `.local/qa/`. The site's runtime and build require no packages.
+- A clean install with Node 24.19.0, `npm ci --ignore-scripts --no-audit --no-fund`, `npm run check` and a separate Pages production build passed. The local branch also passed `git diff --check`. These local checks preceded the GitHub Pages deployment.
+- The static checker builds at a domain root and at `/site/`. It verifies all 16 routes, duplicate IDs, navigation, fragment targets, local assets, search results, metadata, sitemap, robots and unpacked ZIP destinations.
+- `BROWSER_CHANNEL=chrome npm test` exercised keyboard tab movement, the skip link, tour selection, zoom and Escape, local search, heading reload, clipboard contents, pricing range endpoints, ZIP download, and mobile navigation at the root, under `/site/`, and from an unpacked archive. The harness blocked nonlocal browser requests and recorded no attempted third-party asset requests.
+- All 16 pages passed viewport width checks and axe-core’s selected WCAG A and AA rules at 1440 and 390 pixels. The browser test also checks representative routes at 320, 375, 650, 700, 760, 768, 900, 1024, 1280, and 1920 pixels. This is an automated check, not accessibility certification.
+- A separate local WebKit run with iPhone 13 emulation checked six routes, touch interaction with the tour, search, and the mobile guide menu. A physical phone was not tested.
+- Reviewed rendered desktop and mobile layouts, all ten source captures and the generated social card. The browser test refreshes the ignored full-page screenshots in `.local/qa/`.
 
-No product install, Jira data migration, email delivery, hosted CI, live domain,
-DNS, TLS, or production deployment was verified by these website checks.
+## Product trials
+
+All records were synthetic. Test environments used committed application exports, disposable databases and loopback services.
+
+| Area | Result |
+| --- | --- |
+| Compose and local Kubernetes | The source revision in `content/release.json` passed the seeded tour login and plan read, sample teardown, persistent administrator creation and login after bootstrap removal and restart. The exact Bash quickstart ran on kind with Helm 4, passed Helm’s test, forwarded the service, created and authenticated the administrator through the API, and cleaned up. |
+| Keycloak | A fresh realm imported into real Keycloak issued signed ID tokens. Chrome followed the HTTPS callback using a pinned test certificate. Group mapping, a second administrator and S256 were verified. Unverified email, missing group, closed enrollment and suspension were denied. A user admitted through review signed in as viewer. The sample Secret patch preserved unrelated data in a separate kind test with a zero-replica target. |
+| PostgreSQL | An internal Docker network supplied a test DNS alias, private root and PostgreSQL 17. Owner migration and runtime schema verification succeeded with `verify-full`. A different hostname failed verification. Amazon RDS and external endpoints were not contacted. |
+| Git and MCP | The captured Astra revision ran against two disposable Gitea repositories. The test checked the named claim, linked decision, provider branch, commit, pull request and check record, evidence, browser approval, separate provider merge and separate completion. |
+| Distribution | Anonymous source, release and registry probes did not yield an installable distribution. The previous transfer kit passed checksums but failed the current generated-key assertion. A fresh two-platform build from the captured Astra revision passed the archive checker, SPDX and provenance checks, and a loopback OCI registry round trip. The documented evaluation archive, checksum file, nine members and chart values were verified. |
+| Packaged deployment | Both production examples rendered. The application’s `scripts/smoke-kind.sh` passed on the new local package with TLS ingress, migration and runtime roles, MCP continuity, scaling, a failed restricted migration, suspension, restore and credential revocation, reauthentication, and standalone and combined modes. It used a disposable single-node cluster. |
+
+## Limits
+
+No public release, publisher identity verification, production Gateway, enterprise identity policy, live RDS, multi-node failure, full network-isolated installation or production rollback was tested. No custom domain, DNS or hosting configuration was changed. The offline documentation test applies to the static website. It does not establish disconnected operation of a customer deployment.

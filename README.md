@@ -1,75 +1,54 @@
-# Lane · golane.ai
+# Lane website
 
-The Lane product landing site. Static HTML, CSS, and a small JavaScript module;
-no framework, runtime dependencies, analytics, cookies, or external asset requests.
+Static product pages, an interactive screenshot tour, and the public operator manual. The production output is ordinary HTML, CSS, JavaScript, and local assets. Search uses a locally generated index. There are no runtime packages, analytics, or external asset requests.
 
-## Local development
+## Run locally
 
-Node 20 or newer is sufficient. There is nothing to install.
+Use Node 20.12+ and npm. The lockfile pins build and verification tools. The preview server binds only to loopback.
 
 ```sh
-npm run dev       # http://127.0.0.1:4173
-npm run check     # assets, internal links, domain, contact
-npm run build     # build public/ into dist/
-npm run preview   # serve the production output locally
+npm ci --ignore-scripts --no-audit --no-fund
+npm run dev
 ```
 
-Set `PORT` to choose another local port. Edit `public/`; `dist/` is generated and
-ignored. `scripts/serve.mjs` is a loopback-only development server, not a production
-server. Run `npm run check` and review desktop and mobile layouts before pushing.
+Open [the home page](http://127.0.0.1:4173/), [the docs](http://127.0.0.1:4173/docs/) or [pricing](http://127.0.0.1:4173/pricing/). Rerun `npm run build` after edits and refresh. Use `npm run preview` to serve an existing `dist/`. Set `PORT` to change the port.
 
-## Hosting
+## Author a guide
 
-`.github/workflows/pages.yml` publishes every push to `main` through GitHub
-Actions. It checks the site, builds `dist/`, uploads only that output, and deploys
-it to the `github-pages` environment. It can also be run manually from the
-Actions tab. Deployments run in order without canceling a running publication.
+1. Add a row to `content/navigation.json` in the intended reading order. Use a simple lowercase slug, a menu label and an icon name from `lucide-static/icons/`. An optional fourth string supplies search keywords. The empty slug is reserved for `content/overview.md`.
+2. Create `content/<slug>.md` with a single H1, a blank line and a one-line plain-text description. Use H2 for sections and H3 for subsections. Keep headings unique. The renderer makes lowercase, hyphenated IDs, an on-page menu, copyable fenced code blocks, adjacent-page links and a search entry per section.
+3. Use `[Database guide](~/docs/postgresql/)` for site paths, `[section](#my-section)` for local sections and absolute HTTPS links for external references. The `~/` prefix is replaced at build time. Use trusted Markdown only. Keep internal deliberations, customer data, private project links and credentials out of this repository.
+4. Name fenced languages `bash`, `yaml`, `sql` or `text`. Put reusable commands in `content/snippets/` and include them in fences with a token like `{{tour.sh}}`. Release fields use tokens such as `{{version}}`. Escape values appropriately for their destination.
+5. Run `npm run check` and browser verification. Inspect the new page, including its headings, clipboard content, long lines, links and narrow layout. The build regenerates HTML, search, sitemap, and the offline ZIP together.
 
-Enable GitHub Pages in repository **Settings → Pages → Source → GitHub Actions**.
-The expected default URL is <https://go-lane.github.io/site/>. GitHub Free requires
-this repository to be public for Pages; keeping the repository private requires
-a supporting paid plan. The workflow uses GitHub-hosted Ubuntu runners and the
-built-in `GITHUB_TOKEN`; no deploy key or repository secret is needed.
+## Update a release
 
-Assets use relative paths so the same site works under `/site/` and at a custom
-domain root. The workflow reads the actual site URL from GitHub Pages and passes
-it to the build as `SITE_URL`. The build sets canonical, Open Graph, sitemap,
-and robots URLs to match that address. To reproduce the Pages build locally:
+- Work from an approved, clean, committed application revision. Record each distinct checkout and kit build in `content/release.json`. Verify the app and chart versions, image index, archive bytes, SHA-256 lists and source labels independently. Matching version strings alone do not establish compatibility.
+- Recheck source, release, chart, and image visibility **anonymously**. Update `content/release.md` and the home page availability line with observed results. Link to public installation artifacts only after anonymous retrieval and a clean installation succeed.
+- Check the chart's values, templates, configuration and identity behavior against the exact build. Update operator examples and the scope of verification. Exercise local, cluster and identity guides on disposable fixtures. Keep real Secrets and application bundles outside the website output.
+- For UI changes, capture a synthetic Carbon workspace on desktop and phone. See [content sources](docs/content-sources.md). Keep screenshot text, captions and alternative text synchronized. Run `npm run social` to regenerate the 1200 × 630 social preview from the homepage using the browser configured below.
+
+## Verify
+
+```sh
+npm run check
+BROWSER_CHANNEL=chrome npm test
+git diff --check
+```
+
+Alternatively install the matching Playwright Chromium with `npx playwright install chromium` and omit `BROWSER_CHANNEL`. Tests launch temporary loopback servers. They cover home, pricing, guides, two deployment paths and an unpacked ZIP, including local-only requests, screenshots, keyboard interaction, clipboard contents and axe checks. Screenshots are written to ignored `.local/qa/`. See [verification](docs/verification.md).
+
+## Deployment paths
+
+`npm run build` regenerates `dist/`. Serve its contents from any HTTP server supporting directory indexes. The Pages workflow reads the configured Pages base URL, checks the build, then supplies `SITE_URL` to set canonical, Open Graph, robots and sitemap URLs. Pages publication is still tied to pushes to main or authorized manual runs on main. No custom domain is configured here.
 
 ```sh
 SITE_URL=https://go-lane.github.io/site/ npm run build
-npm run preview
+BASE_PATH=/site/ npm run preview
 ```
 
-The custom domain is left unset. When ready, configure `golane.ai` and its DNS
-in Pages settings, then run the workflow again; it will use the new address.
-The Actions publishing flow does not need a tracked `CNAME` file. Standalone
-builds default to `https://golane.ai/` unless `SITE_URL` is provided.
+Open [the mounted site](http://127.0.0.1:4173/site/). The default metadata base is the project's Pages address. For origin-root hosting supply the assigned origin as `SITE_URL` and omit `BASE_PATH`. Navigation and assets are relative.
 
-Other static hosts can serve `dist/` using `npm run build` as the build command.
+## Internal distribution
 
-## Content and assets
-
-- All inquiries go to the owner-approved `support@golane.ai`. Mail links open the
-  visitor's email client; no form backend or email delivery is claimed.
-- The application is in early development. The primary action requests access;
-  do not add a public download link until an accessible release exists.
-- The workspace is an explicitly labeled illustration, not a product screenshot.
-- `public/assets/lane-mark.svg` is a vector interpretation of the supplied
-  three-track Lane mark. The original attachment paths were unavailable on the
-  development host. Replace it with an authoritative vector if one is supplied.
-- Manrope is self-hosted under the SIL Open Font License. Its license is in
-  `public/assets/OFL-Manrope.txt`; the source is
-  [Google Fonts](https://github.com/google/fonts/tree/main/ofl/manrope).
-- The editable social card is `public/assets/social-card.svg`; its 1200×630 PNG
-  export is used by social previews. Keep the two in sync when editing it.
-- See [content sources](docs/content-sources.md) for copy provenance and limits.
-
-## Browser acceptance
-
-Check narrow mobile (320/390 px), tablet (768/900 px), and desktop (1440 px).
-Verify there is no horizontal overflow; all three deployment tabs respond to
-clicks and Left/Right/Home/End keys; mobile navigation closes on section selection
-and Escape; contact links keep the right recipient and subject; and the page
-loads without third-party network requests or JavaScript errors. Respect reduced
-motion and retain visible keyboard focus and the skip link.
+`dist/lane-docs.zip` includes the built guides, tour, navigation, search index, local fonts, licenses, and a loopback server. Extract into an empty directory and run `node serve.mjs .` there, or serve the folder from an internal static web server. Visit `/docs/` under that base path. The ZIP excludes production metadata, recursive ZIP links, credentials, application binaries, and tracker data. Public reference links require outbound access.
