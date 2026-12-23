@@ -1,6 +1,16 @@
 # Verification record
 
-See [content sources](content-sources.md) for the fixture and [release status](../content/release.md) for the distinction between application revisions.
+See [content sources](content-sources.md) for the fixture and [release status](../content/release.md) for the current download links.
+
+## Lane 0.1.0, December 23, 2026
+
+All eight files from [the Lane build](https://github.com/go-lane/lane/commit/46e254cb876f0e0a8788502701fde39b10bdf505) matched the GitHub asset digests. The release guide records the SHA-256 of the checksum file and the Linux amd64 and arm64 image index pinned by both the Compose bundle and chart.
+
+The downloaded arm64 image passed a Docker install with PostgreSQL 17, first setup, token removal and sign-in. The Compose bundle passed its readiness check. The site’s disposable kind example started a working Carbon Dark workspace.
+
+A disposable cluster pulled the downloaded chart through a loopback OCI registry and used the packaged image by digest. Both default Services passed `helm test`. Chrome signed in as `admin`, changed the generated password and confirmed the old password failed. The original Secret survived a scale-up and Helm removed it when initial setup was disabled. The changed password still worked. A separate combined installation used a custom password key in an existing Secret. Uninstall preserved that Secret.
+
+Desktop, mobile and offline site tests passed. The anonymous download and OCI checks used local fixtures. Run `npm run check:release` against GitHub and GHCR after enabling public access.
 
 ## Installation guides, December 15, 2026
 

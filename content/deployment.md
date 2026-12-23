@@ -10,22 +10,28 @@ Check your kubectl context. If the `lane` namespace doesn’t exist, create it.
 kubectl create namespace lane
 ```
 
-Use your secret manager to create a Kubernetes Secret named **lane-secrets** in this namespace. Keep credentials out of Helm values, Git and command arguments.
-
-| Key | Value |
-| --- | --- |
-| `DATABASE_URL` | A [PostgreSQL connection URI](~/docs/postgresql/#choose-the-endpoint) with verified TLS. The default migration mode needs a schema owner. |
-| `LANE_BOOTSTRAP_TOKEN` | A fresh random token for first setup. Use 32 random bytes encoded as hexadecimal. |
-
-For manual setup, save each value without a trailing newline in a private file readable only by you. This command creates the same Secret from those files.
+Create `lane-secrets` with a `DATABASE_URL` key containing the [PostgreSQL URI](~/docs/postgresql/#choose-the-endpoint). Use verified TLS and a schema owner for automatic migrations. Supply the URI through your secret manager or a private file without a trailing newline.
 
 ```bash
 kubectl -n lane create secret generic lane-secrets \
-  --from-file=DATABASE_URL=/private/database-url \
-  --from-file=LANE_BOOTSTRAP_TOKEN=/private/bootstrap
+  --from-file=DATABASE_URL=/private/database-url
 ```
 
-If you need [a private CA](~/docs/postgresql/#mount-a-trust-bundle) or [a separate migration role](~/docs/postgresql/#separate-migration-access), configure those before installing. Otherwise you can [install the default chart](~/docs/kubernetes/) behind an existing HTTPS proxy.
+For a [private CA](~/docs/postgresql/#mount-a-trust-bundle), [separate migration role](~/docs/postgresql/#separate-migration-access) or [chart-managed route](#choose-a-route), prepare your values file before you [install the chart](~/docs/kubernetes/).
+
+## Admin password
+
+On an empty database, Helm supplies a random password for `admin` in `<release>-initial-admin-secret`. [Read it after installation](#finish-setup).
+
+To use your own password, create a Secret with a different name in the same namespace. Use 12–72 bytes of UTF-8 text without line breaks. Add these settings to your Helm values before the first install.
+
+```yaml
+admin:
+  existingSecret: my-lane-admin
+  passwordKey: password
+```
+
+Use an existing Secret for GitOps or offline rendering. Keep passwords out of values, Git and command arguments. Lane ignores the initial password once a workspace exists.
 
 ## Choose a route
 
@@ -73,20 +79,15 @@ Run `helm test lane -n lane`. Check that `/readyz` returns HTTP 200 on your HTTP
 
 ## Finish setup
 
-Open Lane at your HTTPS address. Use the setup token to create the first local administrator. Once you can sign in, remove `LANE_BOOTSTRAP_TOKEN` from the secret manager. If you created the Secret manually, remove just that key.
+For a release named `lane`, read the generated password in a private terminal. If you [provided a Secret](#admin-password), use its password instead.
 
 ```bash
-kubectl -n lane patch secret lane-secrets --type=json \
-  -p='[{"op":"remove","path":"/data/LANE_BOOTSTRAP_TOKEN"}]'
+{{admin.sh}}
 ```
 
-Restart the release so every replica picks up the change.
+Sign in as `admin` over HTTPS. Change the password in **Settings → Account** and verify a new sign-in. Set `admin.enabled=false` on subsequent upgrades. On the next upgrade Helm removes its generated Secret and stops passing the password to Lane. An external Secret stays under your control.
 
-```bash
-{{restart.sh}}
-```
-
-Wait until the new Pods are ready and the old Pods have terminated. Run `helm test lane -n lane` again to check service readiness. Dispose of the setup file and test a fresh login. Record the organization ID under **Settings → Identity** before adding [Keycloak](~/docs/keycloak/).
+Record the organization ID under **Settings → Identity** before adding [Keycloak](~/docs/keycloak/).
 
 ## Protect the installation key
 

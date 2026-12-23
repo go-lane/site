@@ -1,6 +1,6 @@
 # Content sources
 
-The public site follows the committed Astra application. The release manifest distinguishes the source evaluation, the captured product revision and the local release artifacts. Verify again after any application change.
+The public site follows the Lane application. The release manifest selects the version and source repository for the download links. The screenshots use a separate synthetic fixture. Verify again after any application change.
 
 ## Artwork and typography
 

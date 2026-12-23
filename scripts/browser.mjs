@@ -179,6 +179,10 @@ async function exercise(base, offline = false) {
       await install.locator('.copy').click()
       await install.locator('.copied').waitFor()
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), snippet('helm.sh'))
+      const admin = loc('article .code-block').nth(1)
+      await admin.locator('.copy').click()
+      await admin.locator('.copied').waitFor()
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), snippet('admin.sh'))
     }
     await view(1440)
     if (!offline) {

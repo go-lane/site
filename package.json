@@ -12,6 +12,7 @@
     "build": "node scripts/build.mjs",
     "preview": "node scripts/serve.mjs dist",
     "check": "npm run build && node scripts/check.mjs",
+    "check:release": "node scripts/check-release.mjs",
     "test": "node scripts/browser.mjs",
     "social": "npm run build && node scripts/social.mjs && npm run build"
   },

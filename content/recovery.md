@@ -59,7 +59,7 @@ Verify users, groups, denial of private data, attachments, page revisions, linke
 
 ## Coordinated upgrade
 
-**Stop all writers for {{version}}.** Older servers can bypass new identity and suspension rules. Do not mix application versions across the schema change. Rehearse on an isolated restore first.
+**Stop all writers before a schema change.** Do not mix application versions across the schema change. Rehearse on an isolated restore first.
 
 1. Keep the previous chart, image digest, values, installation key, database backup, and recovery instructions. Ask editors to reach **Saved** and export any offline drafts.
 2. Close access, stop integration deliveries and external writers, then use the **target** chart with complete reviewed values to suspend the release. For Compose, stop the Lane service and leave PostgreSQL running.
@@ -79,7 +79,7 @@ helm upgrade lane ./lane-{{version}}.tgz -n lane -f lane-values.yaml \
 
 5. Run `helm test lane -n lane`. Check readiness, restricted roles, a fresh login, a second editor and approval rules. Refresh browsers before admitting users. Re-enable integrations one at a time.
 
-A single-node kind rehearsal with the [matching local kit](~/docs/release/#local-kit) tested suspension, a failed migration with restricted permissions, and a restore to a fresh database. It verified that restored credentials were revoked, then signed in again and checked linked records. Test production-sized data and your own rollback window separately.
+A single-node kind rehearsal with a development build tested suspension, a failed migration with restricted permissions, and a restore to a fresh database. It verified that restored credentials were revoked, then signed in again and checked linked records. Test production-sized data and your own rollback window separately.
 
 ## Roll back safely
 

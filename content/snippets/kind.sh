@@ -18,7 +18,6 @@
   kind create cluster --name "$name" --image kindest/node:v{{kubernetes}} --wait 120s
   kind load docker-image --name "$name" "$image" postgres:{{postgres}}-alpine
   openssl rand -hex 24 | tr -d '\n' > "$tmp/password"
-  openssl rand -hex 32 | tr -d '\n' > "$tmp/setup"
   printf 'postgresql://postgres:%s@pg:5432/postgres?sslmode=disable' \
     "$(cat "$tmp/password")" > "$tmp/url"
   kubectl create secret generic pg --from-file=POSTGRES_PASSWORD="$tmp/password"
@@ -28,13 +27,13 @@
   kubectl expose deployment pg --port=5432
   kubectl rollout status deployment/pg --timeout=90s
   kubectl create secret generic lane-secrets \
-    --from-file=DATABASE_URL="$tmp/url" --from-file=LANE_BOOTSTRAP_TOKEN="$tmp/setup"
+    --from-file=DATABASE_URL="$tmp/url"
   helm install lane ./charts/lane --wait --timeout 5m \
     --set deploymentMode=combined,secureCookie=false \
     --set image.repository="$name",image.tag=local,image.pullPolicy=Never
   helm test lane
-  printf '\nSetup token — private terminal only\n'
-  cat "$tmp/setup"
+  printf '\nInitial password for admin — private terminal only\n'
+  kubectl get secret lane-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d
   printf '\nOpen http://127.0.0.1:18090/ once forwarding starts. Ctrl+C deletes this lab.\n'
   kubectl port-forward service/lane-all 18090:80
 )

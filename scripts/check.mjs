@@ -59,22 +59,39 @@ function verify(files, base, offline = false) {
     }
   }
   for (const entry of JSON.parse(read('search.json'))) validate(entry.href, '')
+  for (const digest of [release.sumsSha, release.imageDigest]) {
+    assert.match(digest, /^[0-9a-f]{64}$/)
+    assert(read('docs/release/index.html').includes(digest))
+  }
   const helm = read('docs/kubernetes/index.html')
   const command = helm.match(/<pre[^>]*><code>(.*?)<\/code>/s)?.[1].replace(/<[^>]+>/g, '')
   assert.equal(command, snippet('helm.sh'))
   assert.equal(command, `helm install lane ${release.chartRef} --version ${release.version} -n lane --wait`)
   assert(!helm.includes('kind create cluster'))
+  assert(helm.includes('lane-initial-admin-secret'))
+  assert(helm.includes('admin.existingSecret'))
+  assert(!helm.includes('LANE_BOOTSTRAP_TOKEN'))
+  assert(read('docs/deployment/index.html').includes('id="admin-password"'))
+  assert(read('examples/lane-kind.sh').includes('get secret lane-initial-admin-secret'))
   assert(read('examples/lane-kind.sh').includes('kind create cluster'))
   for (const name of [
     `lane-${release.version}.tgz`,
     `lane-${release.version}.oci.tar`,
     `lane-compose-${release.version}.tar.gz`,
     `lane-${release.version}.digest`,
+    `lane-linux-amd64-${release.version}.spdx.json`,
+    `lane-linux-arm64-${release.version}.spdx.json`,
+    `lane-web-${release.version}.spdx.json`,
     'SHA256SUMS',
   ]) {
     assert(read('docs/release/index.html').includes(`href="${release.downloadURL}/${name}"`), name)
   }
   assert(read('index.html').includes('href="https://lane.d0s.dev/"'))
+  assert(read('index.html').includes(`href="${release.sourceURL}">View on GitHub`))
+  assert(helm.includes(`href="${release.sourceURL}">GitHub`))
+  assert(read('docs/local/index.html').includes(`${release.imageRepo}:${release.version}`))
+  assert.equal(release.chartRef, 'oci://ghcr.io/go-lane/lane/charts/lane')
+  assert.equal(release.imageRepo, 'ghcr.io/go-lane/lane/server')
   assert(read('license.txt').includes('Apache License'))
 }
 try {

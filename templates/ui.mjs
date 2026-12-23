@@ -16,9 +16,8 @@ export const release = JSON.parse(read('content/release.json'))
 release.sourceURL = `https://github.com/${release.repository}`
 release.releaseURL = `${release.sourceURL}/releases/tag/v${release.version}`
 release.downloadURL = `${release.sourceURL}/releases/download/v${release.version}`
-release.imageRepo = `ghcr.io/${release.repository}`
-release.chartRef = `oci://${release.imageRepo}/charts/lane`
-release.kit = 'lane-' + release.version + '-' + release.build.slice(0, 7)
+release.imageRepo = `ghcr.io/${release.repository}/server`
+release.chartRef = `oci://ghcr.io/${release.repository}/charts/lane`
 export const snippet = (name) => expand(read('content/snippets/' + name).trimEnd())
 export const expand = (text) =>
   text.replace(/\{\{([\w.-]+)\}\}/g, (_, name) => {
@@ -85,7 +84,7 @@ export function header(area) {
   return `<header class="mast"><div class="wrap bar">
     ${wordmark}${docs ? '<a class="docs-logo" href="~/docs/">Docs</a>' : ''}
     <nav class="main-nav" aria-label="Main" id="navigation">
-      ${link('#tour', 'Product tour')}${docs ? link('docs/release/', 'Release status') : link('docs/', 'Docs', 'docs')}${link('pricing/', 'Pricing', 'pricing')}
+      ${link('#tour', 'Product tour')}${docs ? link('docs/release/', 'Release status') : link('docs/', 'Docs', 'docs')}${link('pricing/', 'Pricing', 'pricing')}<a href="${release.sourceURL}">GitHub</a>
     </nav>
     ${
       docs
@@ -96,5 +95,5 @@ export function header(area) {
   </div></header>`
 }
 export const footer = `<footer><div class="wrap foot">${wordmark}<span>Self-hosted · <a href="~/license.txt">Apache-2.0</a></span>
-<nav aria-label="Footer"><a href="~/docs/">Docs</a><a href="~/docs/release/">Release status</a><a href="~/pricing/">Pricing</a><a href="~/docs/disconnected/#offline-docs">Offline docs</a></nav>
+<nav aria-label="Footer"><a href="${release.sourceURL}">GitHub</a><a href="~/docs/">Docs</a><a href="~/docs/release/">Release status</a><a href="~/pricing/">Pricing</a><a href="~/docs/disconnected/#offline-docs">Offline docs</a><a href="https://lane.d0s.dev/" title="Maintainers’ workspace">Team sign-in</a></nav>
 </div></footer>`

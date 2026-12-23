@@ -4,9 +4,9 @@ Verify the release files on a connected machine, transfer them to your network a
 
 ## Verify the kit
 
-Use an approved [local kit](~/docs/release/#local-kit) today. Once [v{{version}}]({{releaseURL}}) is public, download the [Helm chart]({{downloadURL}}/lane-{{version}}.tgz), [OCI image archive]({{downloadURL}}/lane-{{version}}.oci.tar), [image digest]({{downloadURL}}/lane-{{version}}.digest) and [SHA256SUMS]({{downloadURL}}/SHA256SUMS) into an empty directory.
+From [v{{version}}]({{releaseURL}}), download the [Helm chart]({{downloadURL}}/lane-{{version}}.tgz), [OCI image archive]({{downloadURL}}/lane-{{version}}.oci.tar), [image digest]({{downloadURL}}/lane-{{version}}.digest) and [SHA256SUMS]({{downloadURL}}/SHA256SUMS) into an empty directory.
 
-Authenticate the checksum file through your release process. For a local kit, also verify the outer archive against a trusted digest before extracting it. From the directory containing the files, use GNU SHA-256 tools.
+Compare the checksum file with the [release guide](~/docs/release/#verify-the-download) using a trusted connection. For a partial download, confirm that every file you chose has a matching entry. From the directory containing the files, use GNU SHA-256 tools.
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS
@@ -20,7 +20,17 @@ Look for **OK** beside the chart, image archive and digest file. Stop if any req
 2. Supply PostgreSQL {{postgres}} separately. Include the images and configuration for DNS, routing, storage, identity, monitoring and backups as needed. Bring trusted CA certificates. Keep private keys and credentials inside their security boundary.
 3. Transfer the files through your approved channel. Repeat verification inside the network before importing anything. Keep the previous release for rollback. Dispose of temporary copies under your transfer policy.
 
-For Docker Compose, stage [the Compose bundle]({{downloadURL}}/lane-compose-{{version}}.tar.gz) and both Lane and PostgreSQL images. Check that all pinned image references resolve locally or through your mirror.
+For Docker Compose, stage [the Compose bundle]({{downloadURL}}/lane-compose-{{version}}.tar.gz) and both Lane and PostgreSQL images. In the extracted directory, set `LANE_IMAGE` in `.env` to your mirror repository followed by `@` and the verified index digest. Mirror or preload the exact PostgreSQL image pinned in `compose.yaml` as well.
+
+To use a PostgreSQL mirror, save the following as `compose.override.yaml` beside `compose.yaml`. Change the registry path and preserve the digest. Both images must be reachable from Docker before starting the persistent installation.
+
+```yaml
+services:
+  db:
+    image: registry.example.org/platform/postgres@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+```
+
+Run `./scripts/start.sh`. The disposable tour ignores `.env` and override files. Use [persistent installation](~/docs/local/#persistent-install) for a mirrored deployment.
 
 ## Mirror images and chart
 
@@ -55,7 +65,7 @@ Pull the chart into an empty directory and compare its SHA-256 against the verif
 helm pull oci://registry.example.org/platform/charts/lane --version {{version}}
 ```
 
-Use the internal OCI address in the [Helm install command](~/docs/kubernetes/) with `-f lane-values.yaml` for the mirror settings. [Create the first administrator](~/docs/deployment/#finish-setup) over your internal HTTPS route.
+Use the internal OCI address in the [Helm install command](~/docs/kubernetes/) with `-f lane-values.yaml` for the mirror settings. [Sign in as the first administrator](~/docs/deployment/#finish-setup) over your internal HTTPS route.
 
 A local registry test preserved the image index and chart bytes. A fully disconnected deployment remains unverified.
 
@@ -101,4 +111,4 @@ Unzip into an empty folder and serve that folder from your internal static web s
 node serve.mjs .
 ```
 
-Open `http://127.0.0.1:4173/docs/`. Search, typography, and screenshots use local files. External reference links and **Open Lane** still point outside the bundle. Stop the workstation server with Ctrl+C. The archive contains documentation and the product tour. Obtain the Lane installer separately.
+Open `http://127.0.0.1:4173/docs/`. Search, typography, and screenshots use local files. External links, including **Team sign-in** for the maintainers’ workspace, still point outside the bundle. Stop the workstation server with Ctrl+C. The archive contains documentation and the product tour. Obtain the Lane installer separately.

@@ -23,9 +23,9 @@ Open [the home page](http://127.0.0.1:4173/), [the docs](http://127.0.0.1:4173/d
 
 ## Update a release
 
-- Work from an approved, clean, committed application revision. Record each distinct checkout and kit build in `content/release.json`. Verify the app and chart versions, image index, archive bytes, SHA-256 lists and source labels independently. Matching version strings alone do not establish compatibility.
-- Set `repository` and `version` in `content/release.json`. The renderer derives `{{sourceURL}}`, `{{releaseURL}}`, `{{downloadURL}}`, `{{imageRepo}}` and `{{chartRef}}` from those fields. Check these against the application release workflow, including the asset names.
-- Recheck source, release, chart, and image visibility **anonymously**. Keep planned destinations labeled as pending until anonymous retrieval and a clean install succeed. Update the home page, overview, local, Kubernetes, disconnected and release guides together.
+- Work from an approved, clean, committed application revision. Keep the version and repository in `content/release.json` aligned with the tagged build. Verify the app and chart versions, image index, archive bytes, SHA-256 lists and source labels independently. Matching version strings alone do not establish compatibility.
+- Set `repository` and `version` in `content/release.json`. Record the verified SHA-256 of `SHA256SUMS` as `sumsSha` and the multi-platform image digest as `imageDigest`, both as lowercase hex without a prefix. The renderer derives `{{sourceURL}}`, `{{releaseURL}}`, `{{downloadURL}}`, `{{imageRepo}}` and `{{chartRef}}` from those fields. Check these against the application release workflow, including the asset names.
+- Run `npm run check:release -- /path/to/release-directory` with Helm, Skopeo and tar to check the local kit. After publication, run `npm run check:release` with no argument to check source, release, chart and image **anonymously**. This compares hashes and image references, pulls every platform by digest and compares the downloaded chart. Verify publisher identity separately. Keep planned destinations labeled as pending until anonymous retrieval and a clean install succeed. Update the home page, overview, local, Kubernetes, disconnected and release guides together.
 - Check the chart's values, templates, configuration and identity behavior against the exact build. Update operator examples and the scope of verification. Exercise local, cluster and identity guides on disposable fixtures. Keep real Secrets and application bundles outside the website output.
 - For UI changes, capture a synthetic Carbon workspace on desktop and phone. See [content sources](docs/content-sources.md). Keep screenshot text, captions and alternative text synchronized. Run `npm run social` to regenerate the 1200 × 630 social preview from the homepage using the browser configured below.
 
@@ -41,7 +41,7 @@ Alternatively install the matching Playwright Chromium with `npx playwright inst
 
 ## Deployment paths
 
-`npm run build` regenerates `dist/`. Serve its contents from any HTTP server supporting directory indexes. The Pages workflow reads the configured Pages base URL, checks the build, then supplies `SITE_URL` to set canonical, Open Graph, robots and sitemap URLs. Pages publication is still tied to pushes to main or authorized manual runs on main. No custom domain is configured here.
+`npm run build` regenerates `dist/`. Serve its contents from any HTTP server supporting directory indexes. The Pages workflow reads the configured Pages base URL, checks the build, then supplies `SITE_URL` to set canonical, Open Graph, robots and sitemap URLs. Pages publication is still tied to pushes to main or authorized manual runs on main. The production domain is golane.sh, configured in Pages.
 
 ```sh
 SITE_URL=https://go-lane.github.io/site/ npm run build

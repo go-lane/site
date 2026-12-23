@@ -97,7 +97,7 @@ export function home() {
           <p>Lane puts issues, collaborative docs, and code reviews on infrastructure you control. Give people and AI agents one queue, with humans in charge of approval.</p>
           <div class="actions">
             <a class="button primary" href="~/docs/">Read the docs ${arrow}</a>
-            <a class="button" href="https://lane.d0s.dev/" target="_blank" rel="noopener" title="Existing workspace · Sign-in may be required">Open Lane ${icon('arrow-up-right')}<span class="sr"> (existing workspace, sign-in may be required)</span></a>
+            <a class="button" href="${release.sourceURL}">View on GitHub ${icon('arrow-up-right')}</a>
           </div>
         </div>
         ${landscape()}
@@ -115,9 +115,9 @@ export function home() {
     </section>
     <section class="start" id="quickstart"><div class="wrap start-inner">
       <div><div class="kicker">Quickstart</div><h2>Run Lane yourself.</h2>
-      <p>From an authorized source checkout with Docker Compose and OpenSSL, start a disposable workspace.</p>
+      <p>With Docker Compose and OpenSSL, run this from the extracted <a href="~/docs/local/">Compose bundle</a> or the <a href="${release.sourceURL}">GitHub checkout</a>.</p>
       <div class="command"><code>${snippet('tour.sh')}</code>${copyButton}</div>
-      <a href="~/docs/release/" class="version">v${release.version} · Public artifacts pending ${arrow}</a></div>
+      <a href="~/docs/release/" class="version">v${release.version} · Release downloads ${arrow}</a></div>
       ${routeList(true)}
     </div></section>
   </main>${footer}`

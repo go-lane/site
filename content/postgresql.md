@@ -21,6 +21,14 @@ The simplest installation connects as `lane_owner` and applies migrations at sta
 
 Use these as connection templates. Replace the host, port, and `ENCODED_PASSWORD` through your secret manager. Percent-encode reserved characters **in user and password components**. Store the single-line URI without a trailing newline. Never paste the resolved value into a command line.
 
+For a certificate already trusted by the Lane image, use the system roots.
+
+```text
+postgresql://lane_owner:ENCODED_PASSWORD@writer.db.example.org:5432/lane?sslmode=verify-full&pool_max_conns=10
+```
+
+For the examples below with `sslrootcert`, [mount the CA bundle](#mount-a-trust-bundle) and add `--set caConfigMap=lane-ca` to the Helm command.
+
 ### In-cluster Service
 
 Use the writer Service. In this example it is `pg-rw` in namespace `data`, with the cluster domain `cluster.local`. Confirm the full Service DNS name is in the certificate. Allow DNS and TCP 5432 between the namespaces.
@@ -75,7 +83,7 @@ Skip this if you use the default Secret or your operator supplies a URI. Otherwi
 kubectl -n lane create secret generic lane-postgres --from-file=uri=/private/database-url
 ```
 
-Use the [database values](#in-cluster-service) to point at this Secret. Keep `lane-secrets` for bootstrap and other settings, and omit its `DATABASE_URL` entry.
+Use the [database values](#in-cluster-service) to point at this Secret. Keep `lane-secrets` for optional identity settings, and omit its `DATABASE_URL` entry.
 
 ### Check the connection
 

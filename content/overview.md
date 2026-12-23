@@ -8,7 +8,7 @@ Start with a disposable workspace, deploy to a cluster, or prepare the files you
 
 Lane {{version}} is licensed under [Apache-2.0](~/license.txt). There’s no self-hosted license fee, activation key, or required vendor account. You run the service and its database.
 
-**Public downloads are pending.** The [source repository]({{sourceURL}}) and [v{{version}} release]({{releaseURL}}) are the planned locations. If you already have a checkout or a transfer kit, check [versions and digests](~/docs/release/) before installation.
+Choose the [v{{version}} release]({{releaseURL}}) or [source on GitHub]({{sourceURL}}). Check [availability and digests](~/docs/release/) before installing.
 
 ## What to run
 

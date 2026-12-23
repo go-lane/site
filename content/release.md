@@ -1,56 +1,47 @@
 # Release status
 
-Lane {{version}} uses the same version for the app and Helm chart. Public downloads are pending. The links below point to the planned release locations.
+Lane {{version}} is the first preview. The server and Helm chart share one version. Try it with sample data before planning a rollout.
 
 ## Availability
 
-Find the [source on GitHub]({{sourceURL}}) and the [v{{version}} release]({{releaseURL}}). As of **{{checked}}**, anonymous GitHub requests returned 404 and the registry denied anonymous pulls. Until publication, use a checkout or kit you already have access to.
+While a preview is private, GitHub returns 404 without access. Sign in to GitHub and [authenticate to GHCR](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-to-the-container-registry) for private pulls.
+
+Browse the [source on GitHub]({{sourceURL}}) or open the [v{{version}} release]({{releaseURL}}). For a first look, start with the [Docker tour](~/docs/local/).
 
 | Release file | Intended use |
 | --- | --- |
-| [Helm chart]({{downloadURL}}/lane-{{version}}.tgz) | [Install with Helm](~/docs/kubernetes/). The OCI chart address is `{{chartRef}}`. |
-| [Container image]({{downloadURL}}/lane-{{version}}.oci.tar) | Mirror the Linux amd64 and arm64 images. The registry tag is `{{imageRepo}}:{{version}}`. |
-| [Compose bundle]({{downloadURL}}/lane-compose-{{version}}.tar.gz) | [Run a persistent installation](~/docs/local/#persistent-install) with Docker Compose. |
-| [Checksums]({{downloadURL}}/SHA256SUMS) and [image digest]({{downloadURL}}/lane-{{version}}.digest) | [Verify a transfer](~/docs/disconnected/#verify-the-kit) before importing files. |
+| [Compose bundle]({{downloadURL}}/lane-compose-{{version}}.tar.gz) | Start a disposable tour or [keep a workspace](~/docs/local/#persistent-install). |
+| [Helm chart]({{downloadURL}}/lane-{{version}}.tgz) | [Install with Helm](~/docs/kubernetes/) from this file or `{{chartRef}}`. |
+| [Container image archive]({{downloadURL}}/lane-{{version}}.oci.tar) | Mirror Linux amd64 and arm64 images. Pull `{{imageRepo}}:{{version}}` for [Docker without Compose](~/docs/local/#docker-without-compose). |
+| [Checksums]({{downloadURL}}/SHA256SUMS) and [image digest]({{downloadURL}}/lane-{{version}}.digest) | [Verify files](~/docs/disconnected/#verify-the-kit) before importing them. |
+| SPDX inventories for [amd64]({{downloadURL}}/lane-linux-amd64-{{version}}.spdx.json), [arm64]({{downloadURL}}/lane-linux-arm64-{{version}}.spdx.json) and the [web client]({{downloadURL}}/lane-web-{{version}}.spdx.json) | Review packaged dependencies with your software inventory tools. |
 
-Lane uses the [Apache-2.0 license](~/license.txt). There’s no activation key or self-hosted license fee. You supply hosting and operations. **Open Lane** leads to an existing workspace that may require sign-in.
+The [Apache-2.0 license](~/license.txt) permits self-hosting. There’s no activation key or self-hosted license fee. You supply hosting and operations.
+
+## Verify the download
+
+Lane {{version}} was built while the repository was private. This release includes BuildKit provenance and SPDX inventories. It has no GitHub artifact attestation.
+
+Download [SHA256SUMS]({{downloadURL}}/SHA256SUMS) with your files. In the download directory, run the following command and compare the result with the digest below.
+
+```bash
+shasum -a 256 SHA256SUMS
+```
+
+```text
+{{sumsSha}}
+```
+
+Stop if it differs. Then [verify the Compose bundle](~/docs/local/#get-the-compose-bundle) or [check the complete kit](~/docs/disconnected/#verify-the-kit). For registry pulls, the multi-platform image digest is `sha256:{{imageDigest}}`.
 
 ## Source evaluation
 
-The product tour and local kit use `astra` revision `{{build}}`. The Compose, Keycloak and optional kind examples ran at `{{source}}`. The changes between these revisions affect the UI, tests and documentation.
-
-Use the [Compose tour](~/docs/local/) or [disposable Kubernetes cluster](~/docs/local/#local-cluster) from the checkout root. Both need access to base images and dependency feeds. The source chart’s default image name, `lane-astra`, refers to a local build.
+Use the [tagged checkout]({{sourceURL}}/tree/v{{version}}) for a source build. Run the [Compose tour](~/docs/local/) or start a [disposable Kubernetes cluster](~/docs/local/#local-cluster) from its root. Source builds need access to base images and dependency feeds.
 
 ## Local kit
 
-The local Kubernetes evaluation kit pairs the chart and image built together from `{{build}}`. The following SHA-256 values belong only to that kit. A later distribution can have the same version string and different contents. Verify its origin independently.
-
-| Artifact | SHA-256 |
-| --- | --- |
-| `{{kit}}.tar.gz` | `{{kitSha}}` |
-| `SHA256SUMS` | `{{sumsSha}}` |
-| Helm package `lane-{{version}}.tgz` | `{{chartSha}}` |
-| OCI archive `lane-{{version}}.oci.tar` | `{{ociSha}}` |
-| Multi-platform image index | `{{imageDigest}}` |
-
-Compare the chart archive checksum to a trusted reference. The registry’s chart manifest has a separate digest. Deploy the **image index** digest after checking the destination. The archive includes Linux amd64 and arm64 builds and the kit includes software inventories. See [transfer instructions](~/docs/disconnected/).
-
-## Older kit warning
-
-An earlier transfer kit from `{{olderBuild}}` also reports {{version}}. Its image index is `sha256:{{olderImage}}`. **Do not use it for the workflow shown here.** That chart lacks the generated integration-key Secret expected by the current installation check. The build predates named delegation, managed Git connections, and the current review rules. Keep the chart, image and recovery instructions from the same build.
-
-## Verification record
-
-| Exercise | Observed result |
-| --- | --- |
-| Local evaluation | Started the disposable tour, authenticated, opened the migration plan, and removed the sample. Persistent Compose retained administrator access across a stop and restart after bootstrap removal. |
-| Helm install | Pulled the chart from a loopback OCI registry into a fresh kind cluster. Helm’s test passed for both default services and for a local chart with combined Ingress. The optional source example also passed setup and login over port forwarding. |
-| Packaged cluster | The matching local kit passed TLS ingress, split and combined modes, migration and runtime roles, MCP failover, a rejected migration, restore to a fresh database, and standalone product upgrades in kind. |
-| Database | PostgreSQL {{postgres}} accepted an owner migration and a runtime schema check over verified TLS. A mismatched hostname failed. |
-| Identity | [Real Keycloak browser flow](~/docs/keycloak/#what-passed) including group mapping and denial cases. |
-| Work and Git | Local Gitea, a named MCP agent, test status, human approval on a synthetic account, separate provider merge, then issue completion. |
-| Packaging | Checked all files in the evaluation kit, the kit digest, both image architectures, digest preservation in a loopback registry, and a byte-identical Helm package after transfer. |
+For a transfer, keep the chart, image archive, Compose bundle, digest, checksums and inventories from one release together. The chart and Compose bundle pin the multi-platform image index. The registry chart manifest, chart archive and image index have different digests. Follow the [transfer guide](~/docs/disconnected/) to mirror them. Supply PostgreSQL {{postgres}} separately.
 
 ## Before a rollout
 
-Rehearse backups, a full upgrade and a rollback with representative data. Validate the production ingress, CA rotation, private registry, identity policies, clients and failure handling. The checks did not include live Amazon RDS, a public registry install or a fully disconnected deployment. Evaluate your own security and accreditation requirements before admitting sensitive work.
+Use a fresh database for evaluation. Rehearse backups, a full upgrade and a rollback with representative data. Verify actual routing, CA rotation, registry access, identity policies and failure recovery. A local test does not establish suitability for sensitive data.
