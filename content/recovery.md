@@ -8,7 +8,11 @@ Choose a recovery point and a recovery time objective. PostgreSQL holds files as
 
 ### Docker Compose
 
-With the database running, choose an unused file in a private backup directory.
+For the [single-file install](~/docs/local/#persistent-install), run `docker compose stop`. Back up the entire `lane-data` volume, including the installation key. Store it encrypted and restart with `docker compose up -d --wait`.
+
+### Two-service Compose bundle
+
+In the extracted bundle or source checkout, with the database running, choose an unused file in a private backup directory.
 
 ```bash
 ./scripts/backup.sh /private/lane.dump
@@ -28,7 +32,9 @@ Choose an isolated host. Keep the restored database separate from the running in
 
 ### Restore a Compose backup
 
-Restore the project settings securely and start PostgreSQL with `docker compose up -d --wait db`. Allow space for a second database.
+For the single-file install, restore the stopped volume to a separate Compose project on an isolated host. Use the original image version. Verify sign-in and check a saved issue before upgrading.
+
+For the two-service bundle, restore the project settings securely and start PostgreSQL with `docker compose up -d --wait db`. Allow space for a second database.
 
 ```bash
 ./scripts/restore.sh /private/lane.dump
@@ -62,7 +68,7 @@ Verify users, groups, denial of private data, attachments, page revisions, linke
 **Stop all writers before a schema change.** Do not mix application versions across the schema change. Rehearse on an isolated restore first.
 
 1. Keep the previous chart, image digest, values, installation key, database backup, and recovery instructions. Ask editors to reach **Saved** and export any offline drafts.
-2. Close access, stop integration deliveries and external writers, then use the **target** chart with complete reviewed values to suspend the release. For Compose, stop the Lane service and leave PostgreSQL running.
+2. Close access, stop integration deliveries and external writers, then use the **target** chart with complete reviewed values to suspend the release. For the two-service bundle, stop the Lane service and leave PostgreSQL running.
 
 ```bash
 helm upgrade lane ./lane-{{version}}.tgz -n lane -f lane-values.yaml \
@@ -70,7 +76,7 @@ helm upgrade lane ./lane-{{version}}.tgz -n lane -f lane-values.yaml \
 ```
 
 3. Check `kubectl -n lane get pods` and confirm every old writer has exited. Suspension scales down the chart’s deployments, removes its autoscalers and disruption budgets, skips migration hooks and preserves Services. It cannot stop outside writers. Take and verify a final backup.
-4. Start the target version using your chosen [migration mode](~/docs/postgresql/#separate-migration-access). Ensure the previous key remains available. For Compose use the matching new launcher in the same project.
+4. Start the target version using your chosen [migration mode](~/docs/postgresql/#separate-migration-access). Ensure the previous key remains available. For the two-service bundle, use the matching new launcher in the same project.
 
 ```bash
 helm upgrade lane ./lane-{{version}}.tgz -n lane -f lane-values.yaml \

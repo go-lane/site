@@ -30,7 +30,7 @@ services:
     image: registry.example.org/platform/postgres@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
 ```
 
-Run `./scripts/start.sh`. The disposable tour ignores `.env` and override files. Use [persistent installation](~/docs/local/#persistent-install) for a mirrored deployment.
+Run `./scripts/start.sh` in the extracted directory. Follow the [offline bundle instructions]({{sourceURL}}/blob/v{{version}}/docs/operations.md#build-from-source-or-use-the-offline-bundle) to finish setup and protect your credentials.
 
 ## Mirror images and chart
 

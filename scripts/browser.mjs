@@ -87,7 +87,7 @@ async function exercise(base, offline = false) {
         for (const route of routes) {
           await go(route)
           await checkWidth()
-          if (['', 'pricing/', 'docs/', 'docs/keycloak/', 'docs/kubernetes/'].includes(route)) {
+          if (['', 'pricing/', 'docs/', 'docs/keycloak/', 'docs/local/', 'docs/kubernetes/'].includes(route)) {
             const name =
               (route.replaceAll('/', '-').slice(0, -1) || 'home') +
               (width === 390 ? '-mobile' : '-desktop')
@@ -98,7 +98,7 @@ async function exercise(base, offline = false) {
       }
       for (const width of [320, 375, 650, 700, 760, 768, 900, 1024, 1280, 1920]) {
         await view(width)
-        for (const path of ['', 'docs/', 'docs/keycloak/', 'docs/kubernetes/', 'docs/postgresql/', 'pricing/']) {
+        for (const path of ['', 'docs/', 'docs/keycloak/', 'docs/local/', 'docs/kubernetes/', 'docs/postgresql/', 'pricing/']) {
           await go(path)
           await checkWidth()
         }
@@ -173,6 +173,14 @@ async function exercise(base, offline = false) {
     assert(top >= 70 && top < 250, 'Deep link scroll ' + top)
     for (const width of [1440, 390]) {
       await view(width)
+      await go('docs/local/')
+      for (const [i, name] of ['tour.sh', 'compose.sh', 'local-admin.sh'].entries()) {
+        const block = loc('article .code-block').nth(i)
+        assert(await block.locator('pre').evaluate((pre) => pre.scrollWidth <= pre.clientWidth))
+        await block.locator('.copy').click()
+        await block.locator('.copied').waitFor()
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()), snippet(name))
+      }
       await go('docs/kubernetes/')
       const install = loc('article .code-block').first()
       assert(await install.locator('pre').evaluate((pre) => pre.scrollWidth <= pre.clientWidth))

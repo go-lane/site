@@ -556,10 +556,17 @@ em {
   gap: 10%;
 }
 .start p {
-  margin: 18px 0 24px;
+  margin: 18px 0 0;
   font-size: 17px;
 }
+.start p a {
+  color: var(--yellow);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #ffd36570;
+}
 .command {
+  margin-top: 24px;
   padding: 12px 12px 12px 20px;
   justify-content: space-between;
   border-radius: 10px;
@@ -570,6 +577,17 @@ code,
 kbd,
 pre {
   font-family: var(--mono);
+}
+.command code {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.command .copy {
+  flex: none;
+  margin-left: 12px;
 }
 .command code:before {
   content: '$';

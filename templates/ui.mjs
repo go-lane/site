@@ -48,7 +48,7 @@ export const routes = [
     'container',
     'local',
     'Try Lane locally',
-    'Run a disposable tour or keep your work with Docker Compose.',
+    'Try Docker or start a persistent workspace with Compose.',
   ],
   [
     'ship-wheel',

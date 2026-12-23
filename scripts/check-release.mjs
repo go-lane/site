@@ -11,6 +11,7 @@ const { version, imageRepo, chartRef, sourceURL, downloadURL } = release
 const temp = mkdtempSync(join(tmpdir(), 'lane-release-'))
 const local = process.argv[2]
 const dir = local ? resolve(local) : temp
+const checkout = process.argv[3] && resolve(process.argv[3])
 const chart = `lane-${version}.tgz`
 const archive = `lane-${version}.oci.tar`
 const compose = `lane-compose-${version}.tar.gz`
@@ -43,6 +44,18 @@ async function get(url) {
 }
 
 try {
+  if (!local || checkout) {
+    const source = async (path) =>
+      checkout
+        ? readFileSync(join(checkout, path), 'utf8')
+        : (await get(`${sourceURL}/raw/refs/tags/v${version}/${path}`)).toString()
+    const quickstart = await source('docker/compose.yaml')
+    assert(quickstart.includes(`image: ${imageRepo}:${version}-local`))
+    assert(quickstart.includes('command: ["persistent"]'))
+    assert(quickstart.includes('lane-data:/data'))
+    const readme = await source('README.md')
+    assert(readme.includes(`docker run --rm -p 127.0.0.1:8090:8080 ${imageRepo}:${version}-local`))
+  }
   if (!local) {
     await get(sourceURL + '/tree/v' + version)
     for (const name of ['SHA256SUMS', ...files]) {
@@ -102,6 +115,21 @@ try {
       '--preserve-digests',
       'docker://' + image,
       'oci:' + join(temp, 'image') + ':lane',
+    )
+    const localImage = 'docker://' + imageRepo + ':' + version + '-local'
+    const index = run('skopeo', 'inspect', '--no-creds', '--raw', localImage)
+    const platforms = JSON.parse(index).manifests
+      .filter(({ platform }) => platform?.os === 'linux')
+      .map(({ platform }) => platform.architecture)
+    assert.deepEqual(platforms.sort(), ['amd64', 'arm64'])
+    run(
+      'skopeo',
+      'copy',
+      '--src-no-creds',
+      '--all',
+      '--preserve-digests',
+      'docker://' + imageRepo + '@sha256:' + hash(index),
+      'oci:' + join(temp, 'quickstart') + ':lane',
     )
     const pulled = mkdtempSync(join(temp, 'helm-'))
     run('helm', 'pull', chartRef, '--version', version, '-d', pulled)

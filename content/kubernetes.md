@@ -11,7 +11,7 @@ Deploy Work and Docs on Kubernetes {{minKubernetes}}+ with Helm 3 (OCI enabled) 
 {{helm.sh}}
 ```
 
-The chart pins the same image as the Compose bundle. To use a mirror, download the [chart]({{downloadURL}}/lane-{{version}}.tgz) and [image archive]({{downloadURL}}/lane-{{version}}.oci.tar), then [install from a local chart](~/docs/deployment/#install-a-local-chart).
+The chart pins the server image by digest. To use a mirror, download the [chart]({{downloadURL}}/lane-{{version}}.tgz) and [image archive]({{downloadURL}}/lane-{{version}}.oci.tar), then [install from a local chart](~/docs/deployment/#install-a-local-chart).
 
 ## Open Lane
 

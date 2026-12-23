@@ -53,9 +53,9 @@ Case and leading slashes matter. With full paths enabled, match the complete pat
 
 ## Configure Lane
 
-Set `publicURL: https://lane.test:18444` and `secureCookie: true` in the Helm values used for the lab. For Compose, use `LANE_PUBLIC_URL` and `LANE_SECURE_COOKIE=true` behind your HTTPS proxy. Preserve the external Host and callback query. Supply the issuer CA in [the trust bundle](~/docs/postgresql/#mount-a-trust-bundle) if privately issued.
+Set `publicURL: https://lane.test:18444` and `secureCookie: true` in the Helm values used for the lab. For the [two-service Compose setup]({{sourceURL}}/blob/v{{version}}/docs/operations.md#build-from-source-or-use-the-offline-bundle), use `LANE_PUBLIC_URL` and `LANE_SECURE_COOKIE=true` behind your HTTPS proxy. Preserve the external Host and callback query. Supply the issuer CA in [the trust bundle](~/docs/postgresql/#mount-a-trust-bundle) if privately issued.
 
-Add these settings to the existing `lane-secrets` Secret through your secret manager. For Compose, use the same names in the protected `.env` file and rerun `{{start.sh}}`.
+Add these settings to the existing `lane-secrets` Secret through your secret manager. For the two-service setup, use the same names in the protected `.env` file and rerun `{{start.sh}}`.
 
 | Key | Value |
 | --- | --- |

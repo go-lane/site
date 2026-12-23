@@ -8,6 +8,6 @@
   "kind": "0.27.0",
   "helm": "4.2.4",
   "node": 22,
-  "sumsSha": "924929bc9ce8800f8e75974442538815e88c0ff4cb9f9aafd5bf9c2462f3eeea",
-  "imageDigest": "e12c323cea58fe95a6063949ac06b2a56bb68b9f02d785bb52bb23d806845209"
+  "sumsSha": "3b98773efae1de71c22f1a30307d8f99b210f6c1002cae6daa322c4f911cf5fd",
+  "imageDigest": "124d03231d6f7479a180d009fe4780e67d3a57d415cc52186c3ad803b79e4ebd"
 }

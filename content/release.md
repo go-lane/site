@@ -6,13 +6,13 @@ Lane {{version}} is the first preview. The server and Helm chart share one versi
 
 While a preview is private, GitHub returns 404 without access. Sign in to GitHub and [authenticate to GHCR](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-to-the-container-registry) for private pulls.
 
-Browse the [source on GitHub]({{sourceURL}}) or open the [v{{version}} release]({{releaseURL}}). For a first look, start with the [Docker tour](~/docs/local/).
+Browse the [source on GitHub]({{sourceURL}}) or open the [v{{version}} release]({{releaseURL}}). Try [Docker](~/docs/local/) or save [compose.yaml]({{sourceURL}}/raw/refs/tags/v{{version}}/docker/compose.yaml) for a [persistent workspace](~/docs/local/#persistent-install).
 
 | Release file | Intended use |
 | --- | --- |
-| [Compose bundle]({{downloadURL}}/lane-compose-{{version}}.tar.gz) | Start a disposable tour or [keep a workspace](~/docs/local/#persistent-install). |
 | [Helm chart]({{downloadURL}}/lane-{{version}}.tgz) | [Install with Helm](~/docs/kubernetes/) from this file or `{{chartRef}}`. |
-| [Container image archive]({{downloadURL}}/lane-{{version}}.oci.tar) | Mirror Linux amd64 and arm64 images. Pull `{{imageRepo}}:{{version}}` for [Docker without Compose](~/docs/local/#docker-without-compose). |
+| [Container image archive]({{downloadURL}}/lane-{{version}}.oci.tar) | Mirror Linux amd64 and arm64 images. Pull `{{imageRepo}}:{{version}}` for [an existing database](~/docs/local/#docker-without-compose). |
+| [Offline Compose bundle]({{downloadURL}}/lane-compose-{{version}}.tar.gz) | [Mirror the server and PostgreSQL images](~/docs/disconnected/#stage-and-transfer) for a private network. |
 | [Checksums]({{downloadURL}}/SHA256SUMS) and [image digest]({{downloadURL}}/lane-{{version}}.digest) | [Verify files](~/docs/disconnected/#verify-the-kit) before importing them. |
 | SPDX inventories for [amd64]({{downloadURL}}/lane-linux-amd64-{{version}}.spdx.json), [arm64]({{downloadURL}}/lane-linux-arm64-{{version}}.spdx.json) and the [web client]({{downloadURL}}/lane-web-{{version}}.spdx.json) | Review packaged dependencies with your software inventory tools. |
 
@@ -32,11 +32,11 @@ shasum -a 256 SHA256SUMS
 {{sumsSha}}
 ```
 
-Stop if it differs. Then [verify the Compose bundle](~/docs/local/#get-the-compose-bundle) or [check the complete kit](~/docs/disconnected/#verify-the-kit). For registry pulls, the multi-platform image digest is `sha256:{{imageDigest}}`.
+Stop if it differs. Then [check the complete kit](~/docs/disconnected/#verify-the-kit). For registry pulls, the multi-platform server image digest is `sha256:{{imageDigest}}`.
 
 ## Source evaluation
 
-Use the [tagged checkout]({{sourceURL}}/tree/v{{version}}) for a source build. Run the [Compose tour](~/docs/local/) or start a [disposable Kubernetes cluster](~/docs/local/#local-cluster) from its root. Source builds need access to base images and dependency feeds.
+Use the [tagged checkout]({{sourceURL}}/tree/v{{version}}) for a source build. From its root, build [the server]({{sourceURL}}/blob/v{{version}}/docs/verification.md#reproduce-the-build) or start a [disposable Kubernetes cluster](~/docs/local/#local-cluster). Source builds need access to base images and dependency feeds.
 
 ## Local kit
 

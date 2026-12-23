@@ -17,7 +17,7 @@ function verify(files, base, offline = false) {
   }
   const origin = new URL(base)
   const validate = (ref, path) => {
-    if (ref.startsWith('https://')) return
+    if (ref.startsWith('https://') || ref === 'http://127.0.0.1:8090') return
     const target = new URL(ref, new URL(path, base))
     assert.equal(target.origin, origin.origin, ref)
     assert(target.pathname.startsWith(origin.pathname), path + ' escapes base: ' + ref)
@@ -63,6 +63,13 @@ function verify(files, base, offline = false) {
     assert.match(digest, /^[0-9a-f]{64}$/)
     assert(read('docs/release/index.html').includes(digest))
   }
+  const guide = read('docs/local/index.html')
+  const demo = `docker run --rm -p 127.0.0.1:8090:8080 ${release.imageRepo}:${release.version}-local`
+  assert.equal(snippet('tour.sh'), demo)
+  assert(read('index.html').includes(demo))
+  assert(guide.replace(/<[^>]+>/g, '').includes(demo))
+  assert(guide.includes(`href="${release.sourceURL}/raw/refs/tags/v${release.version}/docker/compose.yaml"`))
+  assert(!/tar -|grep -|sha256sums|compose bundle|shasum|scripts\/tour\.sh/i.test(guide + read('index.html')))
   const helm = read('docs/kubernetes/index.html')
   const command = helm.match(/<pre[^>]*><code>(.*?)<\/code>/s)?.[1].replace(/<[^>]+>/g, '')
   assert.equal(command, snippet('helm.sh'))

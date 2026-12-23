@@ -4,13 +4,15 @@ See [content sources](content-sources.md) for the fixture and [release status](.
 
 ## Lane 0.1.0, December 23, 2026
 
-All eight files from [the Lane build](https://github.com/go-lane/lane/commit/46e254cb876f0e0a8788502701fde39b10bdf505) matched the GitHub asset digests. The release guide records the SHA-256 of the checksum file and the Linux amd64 and arm64 image index pinned by both the Compose bundle and chart.
+All eight files from [the Lane build](https://github.com/go-lane/lane/commit/25c4a102355effeea07e78f991c1bd707a22a864) matched the GitHub asset digests. The release guide records the SHA-256 of the checksum file and the Linux amd64 and arm64 image index pinned by both the Compose bundle and chart.
 
-The downloaded arm64 image passed a Docker install with PostgreSQL 17, first setup, token removal and sign-in. The Compose bundle passed its readiness check. The site’s disposable kind example started a working Carbon Dark workspace.
+The README, home page and local guide use the same `docker run` command. On arm64, the local image built from the release binary started a seeded demo, accepted the generated password for `admin` and stopped on Ctrl+C. The standalone Compose file created a fresh workspace with one volume. Login, a changed password, an issue and a linked decision survived container replacement. A separate project restored from the stopped volume retained both records and their link.
+
+The downloaded arm64 server image passed a Docker install with PostgreSQL 17, first setup, token removal and sign-in. The Compose bundle passed its readiness check. The site’s disposable kind example started a working Carbon Dark workspace.
 
 A disposable cluster pulled the downloaded chart through a loopback OCI registry and used the packaged image by digest. Both default Services passed `helm test`. Chrome signed in as `admin`, changed the generated password and confirmed the old password failed. The original Secret survived a scale-up and Helm removed it when initial setup was disabled. The changed password still worked. A separate combined installation used a custom password key in an existing Secret. Uninstall preserved that Secret.
 
-Desktop, mobile and offline site tests passed. The anonymous download and OCI checks used local fixtures. Run `npm run check:release` against GitHub and GHCR after enabling public access.
+Desktop, mobile and offline site tests passed. The browser copied the Docker, Compose, password and Helm commands on desktop and phone. Anonymous download and OCI checks used local fixtures. Run `npm run check:release` against GitHub and GHCR after enabling public access.
 
 ## Installation guides, December 15, 2026
 

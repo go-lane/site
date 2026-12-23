@@ -114,10 +114,10 @@ export function home() {
       </div>
     </section>
     <section class="start" id="quickstart"><div class="wrap start-inner">
-      <div><div class="kicker">Quickstart</div><h2>Run Lane yourself.</h2>
-      <p>With Docker Compose and OpenSSL, run this from the extracted <a href="~/docs/local/">Compose bundle</a> or the <a href="${release.sourceURL}">GitHub checkout</a>.</p>
+      <div><div class="kicker">Quickstart · v${release.version}</div><h2>Try Lane with Docker.</h2>
       <div class="command"><code>${snippet('tour.sh')}</code>${copyButton}</div>
-      <a href="~/docs/release/" class="version">v${release.version} · Release downloads ${arrow}</a></div>
+      <p>Open <a href="http://127.0.0.1:8090">127.0.0.1:8090</a> as <code>admin</code> with the password in your terminal. Ctrl+C deletes the demo.</p>
+      <a href="~/docs/local/#persistent-install" class="version">Start a workspace with Compose ${arrow}</a></div>
       ${routeList(true)}
     </div></section>
   </main>${footer}`
